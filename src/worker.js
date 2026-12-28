@@ -33,6 +33,10 @@ async function conflicts(db,userId,event,exclude='') {
 }
 async function api(request,env,url) {
  const db=env.DB, path=url.pathname, method=request.method;
+ if (path==='/api/diagnostic-auth' && method==='POST') {
+  const value=await derive('diagnostic-only',random(16));
+  return json({status:'ready',bytes:value.length/2});
+ }
  if (path==='/api/health' && method==='GET') {
   await db.prepare('SELECT id,name,email,salt,password_hash,timezone,created_at FROM users LIMIT 1').first();
   await db.prepare('SELECT token_hash,user_id,expires_at FROM sessions LIMIT 1').first();
