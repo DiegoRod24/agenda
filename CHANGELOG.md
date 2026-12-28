@@ -2,6 +2,13 @@
 
 Formato por versión: qué cambió, por qué y qué falta validar.
 
+## 0.6.0 — 2026-12-28
+
+- Fechas expresadas como día de semana o número, horas con palabras y duraciones habladas; validación de fechas imposibles y aclaración para «a las 3» sin mañana/tarde.
+- Conversación en dos o más intervenciones cuando faltan título, fecha u hora; botón para reiniciar. La frase incompleta no se guarda en la base.
+- Consultas de actividades en fechas concretas y de disponibilidad. Si el horario está ocupado, informa el cruce y espacios libres; si está libre, permite completar la propuesta diciendo solo el título.
+- Se bloquea el doble envío de una confirmación y se elimina el contexto de voz al cerrar sesión. Pruebas y documentación actualizadas.
+
 ## 0.5.0 — 2026-12-28
 
 - Tarjeta conversacional en el inicio con micrófono, entrada por texto, ejemplo y estados de escucha. Propuesta visible; confirmación por botón o segunda pulsación de voz. Cancelar no guarda nada.

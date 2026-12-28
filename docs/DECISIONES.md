@@ -23,3 +23,7 @@
 ## 006 — Inicio conversacional con confirmación
 
 **Fecha:** 2026-12-28. **Decisión:** micrófono y texto en el inicio, interpretación local limitada a crear eventos y consultar hoy/mañana, propuesta visible y segundo toque o segundo dictado de confirmación. La consulta lee actividades desde la API de la cuenta; la propuesta no se guarda ni se sincroniza hasta confirmar. **Motivo:** reducir escritura sin crear compromisos por un error de reconocimiento. El micrófono se activa únicamente al tocarlo y la voz sintetizada solo responde a una consulta hablada. Un navegador incompatible conserva el camino por texto y formulario. Los cruces siguen validándose en servidor.
+
+## 007 — Completar frases sin inventar horarios
+
+**Fecha:** 2026-12-28. **Decisión:** conservar temporalmente la frase incompleta en la página y pedir el dato faltante. Fechas concretas, numéricas y días de semana se interpretan localmente; horas entre 1 y 7 sin periodo piden aclaración. Una consulta de disponibilidad usa los eventos de la cuenta y puede preparar el horario libre para que el usuario diga el título después. **Motivo:** permitir una conversación breve sin guardar una fecha o una hora supuesta. El contexto no se guarda en D1 ni persiste al cerrar la página. Los recordatorios siguen fuera de esta entrega.

@@ -1,4 +1,4 @@
-import {parseVoiceNote,voiceIntent} from './voice.js';
+import {analyzeVoiceNote,voiceIntent} from './voice.js';
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
 const localKey = date => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
@@ -25,7 +25,7 @@ function changeTab(value) { registering = value; $('nameWrap').hidden = !value; 
 $('loginTab').onclick = () => changeTab(false);
 $('registerTab').onclick = () => changeTab(true);
 $('authForm').onsubmit = async event => { event.preventDefault(); const button=$('authSubmit'); button.disabled=true; try { const result=await api(registering?'/register':'/login','POST',{name:$('name').value,email:$('email').value,password:$('password').value}); token=result.token;localStorage.setItem('agenda_token',token);$('password').value='';showApp(result.user);await refresh(); } catch(error) { notice(error.status===503?'Todavía no se pueden crear cuentas: falta activar la base de datos de la agenda.':error.message); } finally {button.disabled=false;} };
-$('logout').onclick = async () => {try{await api('/logout','POST');}catch{}token=null;user=null;localStorage.removeItem('agenda_token');showAuth();};
+$('logout').onclick = async () => {try{await api('/logout','POST');}catch{}token=null;user=null;localStorage.removeItem('agenda_token');clearVoice();showAuth();};
 function gridStart() { const first = new Date(month.getFullYear(),month.getMonth(),1); first.setDate(first.getDate() - (first.getDay()+6)%7); return first; }
 async function refresh() { const start=gridStart(), end=new Date(start);end.setDate(end.getDate()+42);const future=new Date();future.setDate(future.getDate()+180);const [calendar,next]=await Promise.all([api(`/events?from=${encodeURIComponent(start.toISOString())}&to=${encodeURIComponent(end.toISOString())}`),api(`/events?from=${encodeURIComponent(new Date().toISOString())}&to=${encodeURIComponent(future.toISOString())}`)]);events=calendar.events;upcoming=next.events;render(); }
 function eventsOn(date) {const key=localKey(date);return events.filter(item => localKey(new Date(item.starts_at))===key && item.status!=='cancelled');}
@@ -63,20 +63,20 @@ $('end').addEventListener('change',()=>{endEdited=true;validateTime();});
 $('dictation').addEventListener('change',()=>{
   const text=$('dictation').value.trim(),feedback=$('dictationFeedback');
   if(!text){feedback.hidden=true;$('useDictationTitle').hidden=true;return;}
-  const parsed=parseVoiceNote(text);
+  const result=analyzeVoiceNote(text),parsed=result.event;
   feedback.hidden=false;$('useDictationTitle').hidden=Boolean(parsed);
-  if(!parsed){feedback.textContent='No reconocí una fecha y hora completas. Escríbelas en el formulario o vuelve a dictar. Tu título y horario no cambiaron.';return;}
+  if(!parsed){feedback.textContent=result.kind==='invalid'?result.message:result.kind==='unknown'?'No parece una actividad. Prueba «Reunión con Ana mañana a las 10». Tu formulario no cambió.':`${missingPrompt(result.missing)} Puedes completar el formulario manualmente. Tu título y horario no cambiaron.`;return;}
   $('title').value=parsed.title.slice(0,160);
   $('start').value=localValue(parsed.start);$('end').value=localValue(parsed.end);endEdited=false;
   feedback.textContent=parsed.title?'Propuesta lista. Revisa el título y las dos fechas antes de guardar.':'Reconocí el horario. Escribe el nombre de la actividad antes de guardar.';
   validateTime();
 });
 $('useDictationTitle').onclick=()=>{$('title').value=$('dictation').value.trim().slice(0,160);$('title').focus();$('dictationFeedback').textContent='Título copiado. Completa y revisa el horario antes de guardar.';$('useDictationTitle').hidden=true;};
-let pendingVoice=null, listening=null;
+let pendingVoice=null, voiceDraft='', listening=null, savingVoice=false;
 const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 function say(message){if(!('speechSynthesis' in window))return;window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(message);utterance.lang='es-PE';utterance.rate=.95;window.speechSynthesis.speak(utterance);}
 function hubStatus(message,spoken=false){$('hubStatus').textContent=message;if(spoken)say(message);}
-function clearVoice(){pendingVoice=null;$('hubPreview').hidden=true;}
+function clearVoice(){pendingVoice=null;voiceDraft='';$('hubPreview').hidden=true;$('hubReset').hidden=true;}
 function dateRange(date){const from=dayStart(date),to=new Date(from);to.setDate(to.getDate()+1);return {from:from.toISOString(),to:to.toISOString()};}
 async function voiceQuery(day,spoken){
   const {from,to}=dateRange(day),result=await api(`/events?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`);
@@ -85,15 +85,39 @@ async function voiceQuery(day,spoken){
   const message=active.length?`El ${name} tienes ${active.length} actividad${active.length===1?'':'es'}: ${active.slice(0,3).map(item=>`${item.title} a las ${formatTime(item.starts_at)}`).join('; ')}${active.length>3?'; y más en el calendario':''}.`:`El ${name} no tienes actividades registradas.`;
   hubStatus(message,spoken);selected=dayStart(day);month=new Date(day.getFullYear(),day.getMonth(),1);$('freeDate').value=localKey(day);await refresh();
 }
+async function voiceAvailability(event,spoken){
+  const from=event.start.toISOString(),to=event.end.toISOString();
+  const result=await api(`/events?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`);
+  const busy=result.events.filter(item=>item.status!=='cancelled'&&new Date(item.starts_at)<event.end&&new Date(item.ends_at)>event.start);
+  const when=`${formatDate(event.start)} a las ${formatTime(event.start)}`;
+  if(!busy.length){voiceDraft=`${pad(event.start.getDate())}/${pad(event.start.getMonth()+1)}/${event.start.getFullYear()} a las ${pad(event.start.getHours())}:${pad(event.start.getMinutes())}`;$('hubReset').hidden=false;hubStatus(`Sí, el ${when} tienes una hora libre. Dime el nombre del compromiso para proponerlo en esa hora.`,spoken);return;}
+  const day=dayStart(event.start),begin=new Date(day),finish=new Date(day);begin.setHours(8);finish.setHours(20);
+  const free=await api(`/availability?from=${encodeURIComponent(begin.toISOString())}&to=${encodeURIComponent(finish.toISOString())}`);
+  const options=free.slots.filter(slot=>new Date(slot.ends_at)-new Date(slot.starts_at)>=event.end-event.start).slice(0,3).map(slot=>`${formatTime(slot.starts_at)} a ${formatTime(slot.ends_at)}`);
+  hubStatus(`El ${when} coincide con ${busy.map(item=>item.title).join(', ')}.${options.length?` Ese día hay espacios de ${options.join('; ')}.`:' No hay otro espacio suficiente entre las 8 y las 20.'}`,spoken);
+}
+function missingPrompt(missing){
+  if(missing.includes('mañana o tarde'))return '¿Te refieres a la mañana o a la tarde? Por ejemplo, di «de la tarde».';
+  if(missing.includes('título'))return '¿Cómo se llama el compromiso? Por ejemplo, «reunión con Ana».';
+  if(missing.includes('fecha')&&missing.includes('hora'))return '¿Qué día y a qué hora? Por ejemplo, «el próximo viernes a las 10».';
+  if(missing.includes('fecha'))return '¿Qué día? Puedes decir «mañana», «el viernes» o «5 de enero de 2027».';
+  return '¿A qué hora? Por ejemplo, «a las 10 de la mañana».';
+}
 async function handleHub(text,spoken=false){
-  const intent=voiceIntent(text);$('hubText').value='';
-  if(intent.kind==='cancel'){clearVoice();hubStatus('Propuesta cancelada. No se guardó nada.',spoken);return;}
-  if(intent.kind==='confirm'){
+  const command=voiceIntent(text);$('hubText').value='';
+  if(command.kind==='cancel'){clearVoice();hubStatus('Propuesta cancelada. No se guardó nada.',spoken);return;}
+  if(command.kind==='confirm'){
     if(!pendingVoice){hubStatus('Primero dime qué actividad quieres agendar.',spoken);return;}
     await confirmVoice(spoken);return;
   }
+  const combined=voiceDraft?`${voiceDraft} ${text}`:text,intent=voiceIntent(combined);
+  pendingVoice=null;$('hubPreview').hidden=true;
+  if(intent.kind==='incomplete'){voiceDraft=combined;$('hubReset').hidden=false;hubStatus(missingPrompt(intent.missing),spoken);return;}
+  if(intent.kind==='invalid'){voiceDraft='';$('hubReset').hidden=true;hubStatus(intent.message,spoken);return;}
+  voiceDraft='';$('hubReset').hidden=true;
   if(intent.kind==='query'){clearVoice();try{await voiceQuery(intent.day,spoken);}catch(error){hubStatus(error.message,spoken);}return;}
-  if(intent.kind==='unknown'){hubStatus('No entendí fecha y hora. Prueba: “Reunión con Ana mañana a las 10”. También puedes usar Nueva actividad.',spoken);return;}
+  if(intent.kind==='availability'){clearVoice();try{await voiceAvailability(intent.event,spoken);}catch(error){hubStatus(error.message,spoken);}return;}
+  if(intent.kind!=='create'){hubStatus('No entendí la solicitud. Prueba: «Reunión con Ana el viernes a las 10».',spoken);return;}
   pendingVoice=intent.event;
   $('hubPreview').hidden=false;$('hubTitle').textContent=pendingVoice.title;
   $('hubWhen').textContent=`${formatDate(pendingVoice.start)} · ${formatTime(pendingVoice.start)} a ${formatTime(pendingVoice.end)}${localKey(pendingVoice.end)!==localKey(pendingVoice.start)?' del día siguiente':''}`;
@@ -101,15 +125,17 @@ async function handleHub(text,spoken=false){
   $('hubConfirm').focus();
 }
 async function confirmVoice(spoken=false){
-  const event=pendingVoice;if(!event)return;
+  const event=pendingVoice;if(!event||savingVoice)return;
+  savingVoice=true;
   $('hubConfirm').disabled=true;
   try{
     await api('/events','POST',{title:event.title,starts_at:event.start.toISOString(),ends_at:event.end.toISOString(),location:'',meet_url:'',notes:''});
     clearVoice();selected=dayStart(event.start);month=new Date(event.start.getFullYear(),event.start.getMonth(),1);$('freeDate').value=localKey(selected);await refresh();hubStatus('Actividad guardada. Ya aparece en tu calendario.',spoken);
   }catch(error){hubStatus(error.details?.conflicts?`Hay un cruce con ${error.details.conflicts.map(item=>`${item.title} a las ${formatTime(item.starts_at)}`).join(', ')}. Cambia el horario en Editar detalles.`:error.message,spoken);}
-  finally{$('hubConfirm').disabled=false;}
+  finally{savingVoice=false;$('hubConfirm').disabled=false;}
 }
 $('hubForm').onsubmit=event=>{event.preventDefault();const text=$('hubText').value.trim();if(text)handleHub(text);};
+$('hubReset').onclick=()=>{clearVoice();hubStatus('Empezamos de nuevo. Dime qué quieres agendar o consultar.');};
 $('hubConfirm').onclick=()=>confirmVoice();$('hubCancel').onclick=()=>{clearVoice();hubStatus('Propuesta cancelada. No se guardó nada.');};
 $('hubEdit').onclick=()=>{const event=pendingVoice;if(!event)return;selected=dayStart(event.start);openEditor();$('title').value=event.title;$('start').value=localValue(event.start);$('end').value=localValue(event.end);endEdited=true;clearVoice();};
 function listen(button,onText,onStatus){

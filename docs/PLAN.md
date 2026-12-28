@@ -8,13 +8,17 @@ Registro, inicio, eventos, cruces, horarios libres, enlace de Meet, dictado asis
 
 Acción de voz y texto en el panel principal, consulta de hoy/mañana, confirmación de voz o toque, respuesta hablada cuando existe soporte, edición de detalles y mensaje ante cruce. No hay escucha permanente ni creación sin confirmación.
 
+## Entrega 1.6 — conversación contextual (implementada)
+
+Fechas habladas y numéricas, días de semana, hora con palabras, duración, preguntas de agenda por fecha y disponibilidad con sugerencias. Si faltan datos, pide el siguiente y conserva la frase dentro de la sesión de la página. Se mantiene confirmación explícita y bloqueo de cruces en servidor.
+
 ## Entrega 2 — avisos fiables (prioridad máxima)
 
 Preferencias por cuenta y por evento: 2 días antes, mismo día y minutos antes. Web Push con permiso explícito y suscripciones por dispositivo. Tarea programada que respete zona horaria; registro de entrega, reintentos e idempotencia. Probar en Android y iPhone instalados, con app cerrada y teléfono bloqueado. Incorporar aviso visible cuando permisos estén desactivados.
 
 ## Entrega 3 — acceso y comodidad
 
-Verificar correo, recuperación de contraseña, límite de intentos, sesiones por dispositivo y cierre remoto. Ampliar interpretación de voz a días de la semana y consultas complejas; confirmación antes de cambiar eventos. Eventos recurrentes y reportes semanales.
+Verificar correo, recuperación de contraseña, límite de intentos, sesiones por dispositivo y cierre remoto. Ampliar interpretación de voz a recurrencias y cambios de eventos existentes con confirmación. Eventos recurrentes y reportes semanales.
 
 ## Entrega 4 — conexiones opcionales
 

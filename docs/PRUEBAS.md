@@ -1,4 +1,4 @@
-# Revisión de la versión 0.5.0
+# Revisión de la versión 0.6.0
 
 Antes de entregar una nueva versión, ejecutar `npm test`, `npm run check` y `git diff --check`. Revisar la compilación de GitHub Actions y la respuesta de `/api/health` en producción.
 
@@ -10,6 +10,8 @@ Antes de entregar una nueva versión, ejecutar `npm test`, `npm run check` y `gi
 4. Preguntar «¿Qué tengo hoy?» y «¿Qué tengo mañana?». Comprobar texto y audio según soporte del navegador.
 5. Intentar el mismo horario de una actividad existente. Debe mostrar el cruce y no crear otra. Usar **Editar detalles** para corregir la hora.
 6. Decir una frase sin fecha. No debe guardar; debe mostrar ayuda. Probar la entrada por texto y el formulario manual.
-7. Probar con 320 px de ancho, orientación vertical y horizontal, teclado abierto, navegador Android y Safari en iPhone. Verificar botones, scroll, permiso de micrófono y lectura.
+7. Decir «reunión con Juan» y después «el próximo viernes a las tres de la tarde». Revisar la propuesta. Decir «cancelar» y verificar que no se guarde.
+8. Preguntar «¿Estoy libre mañana a las 11?». Si está libre, decir «reunión con Ana» y revisar que conserve el horario. Si está ocupado, comprobar que muestre el cruce y alternativas.
+9. Probar con 320 px de ancho, orientación vertical y horizontal, teclado abierto, navegador Android y Safari en iPhone. Verificar botones, scroll, permiso de micrófono y lectura.
 
 La prueba automatizada cubre interpretación y compilación. Este archivo distingue claramente las comprobaciones que aún requieren teléfonos físicos.

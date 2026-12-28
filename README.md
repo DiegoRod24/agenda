@@ -9,7 +9,7 @@ Agenda móvil instalable (PWA), pensada inicialmente para un familiar y preparad
 - Calendario mensual y actividades del día seleccionado.
 - Detectar cruces de horario y consultar espacios disponibles de 08:00 a 20:00.
 - Añadir enlace HTTPS para abrir una reunión.
-- Asistente de voz desde el inicio: crear actividades y consultar «¿Qué tengo hoy?» o «¿Qué tengo mañana?». También acepta texto si no hay micrófono. La voz propone los datos y pide confirmación antes de guardarlos.
+- Asistente de voz desde el inicio: agenda por fecha concreta, día de la semana o referencia como mañana; consulta actividades por día y disponibilidad por hora. Si falta un dato, pregunta y conserva la idea hasta completarla. También acepta texto si no hay micrófono. La propuesta pide confirmación antes de guardarse.
 - Diseño adaptable e instalable desde el navegador.
 - Calendario mensual con acceso rápido a enero de 2027, navegación entre meses, actividades del día y próxima actividad en los siguientes 180 días.
 
@@ -19,8 +19,10 @@ Agenda móvil instalable (PWA), pensada inicialmente para un familiar y preparad
 
 1. En la pantalla principal toca **Hablar** o escribe «Reunión con Carlos el 5 de enero de 2027 a las 10 por 30 minutos».
 2. Revisa la propuesta. Pulsa **Sí, guardar** o toca **Hablar** otra vez y di «confirmar». «Cancelar» descarta la propuesta. **Editar detalles** abre el formulario para incluir lugar, enlace Meet o notas.
-3. Para consultar, di «¿Qué tengo hoy?» o «¿Qué tengo mañana?». La respuesta aparece en pantalla y, si hablaste y el navegador lo permite, se lee en voz alta.
+3. Para consultar, di «¿Qué tengo hoy?», «¿Qué tengo el próximo viernes?» o «¿Estoy libre mañana a las 11?». La respuesta aparece en pantalla y, si hablaste y el navegador lo permite, se lee en voz alta. Si la hora está libre, basta responder con el nombre del compromiso.
 4. La duración predeterminada es una hora; el máximo es 24 horas. Al cambiar el inicio en el formulario, el fin se mueve una hora después hasta que edites el fin manualmente.
+
+Admite «el 15 de enero de 2027», «15/01/2027», «el viernes», «el próximo viernes», «a las 16:30», «a las tres de la tarde» y «por dos horas». Entre la 1 y las 7 sin indicar mañana o tarde, pregunta antes de proponer. Pulsa **Empezar de nuevo** o di «cancelar» para borrar una frase incompleta. No entiende todavía recurrencias, «cada lunes», ni todas las formas libres de hablar.
 
 El micrófono se activa con un toque; no escucha permanentemente. El dictado y la lectura dependen del navegador. Si no se reconoce fecha y hora, muestra una ayuda sin guardar. La propuesta no se conserva al cerrar la página. Si hay cruce con otra actividad, no guarda y muestra cuál coincide. No hay recordatorios automáticos todavía. Consulta también [pruebas manuales](docs/PRUEBAS.md).
 
