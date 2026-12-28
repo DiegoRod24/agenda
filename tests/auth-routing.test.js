@@ -17,3 +17,10 @@ test('unknown account gets a normal login error', async () => {
   assert.equal(response.status,401);
   assert.deepEqual(await response.json(),{error:'Correo o contraseña incorrectos.'});
 });
+
+test('registration identifies an existing account without changing its password', async () => {
+  const DB={prepare(sql){assert.match(sql,/SELECT id FROM users/);return {bind(){return {first:async()=>({id:'existing'})};}};}};
+  const response=await worker.fetch(new Request('https://example.test/api/register',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:'Diego',email:'diego@example.test',password:'12345678'})}),{DB});
+  assert.equal(response.status,409);
+  assert.deepEqual(await response.json(),{error:'Este correo ya tiene una cuenta. Pulsa Ingresar.'});
+});

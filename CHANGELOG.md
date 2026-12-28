@@ -2,6 +2,11 @@
 
 Formato por versión: qué cambió, por qué y qué falta validar.
 
+## 0.3.3 — 2026-12-28
+
+- El registro distingue un correo ya existente de un error interno; no convierte cualquier fallo en “correo rechazado”.
+- Se añadió prueba de cuenta duplicada para evitar sobrescribir una contraseña existente.
+
 ## 0.3.2 — 2026-12-28
 
 - Comprobación `/api/health` de las tres tablas necesarias sin devolver datos de usuarios.

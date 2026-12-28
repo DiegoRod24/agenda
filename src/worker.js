@@ -41,8 +41,13 @@ async function api(request,env,url) {
   const b=await body(request), name=String(b?.name||'').trim(), email=String(b?.email||'').trim().toLowerCase();
   if (!name || name.length>100 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length>254 || typeof b?.password!=='string' || b.password.length<8 || b.password.length>128) return bad('Ingresa nombre, correo y una contraseña de al menos 8 caracteres.');
   const id=crypto.randomUUID(), salt=random(16);
-  try {await db.prepare('INSERT INTO users(id,name,email,salt,password_hash,created_at) VALUES(?,?,?,?,?,?)').bind(id,name,email,salt,await derive(b.password,salt),new Date().toISOString()).run();}
-  catch {return bad('No se pudo registrar ese correo.',409);}
+  if (await db.prepare('SELECT id FROM users WHERE email=?').bind(email).first()) return bad('Este correo ya tiene una cuenta. Pulsa Ingresar.',409);
+  const passwordHash=await derive(b.password,salt);
+  try {await db.prepare('INSERT INTO users(id,name,email,salt,password_hash,created_at) VALUES(?,?,?,?,?,?)').bind(id,name,email,salt,passwordHash,new Date().toISOString()).run();}
+  catch (error) {
+   if (/UNIQUE constraint failed: users\.email/i.test(String(error))) return bad('Este correo ya tiene una cuenta. Pulsa Ingresar.',409);
+   throw error;
+  }
   return json({token:await issueSession(db,id),user:{id,name,email,timezone:'America/Lima'}},201);
  }
  if (path==='/api/login' && method==='POST') {
