@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id);
-let token=sessionStorage.getItem('agenda_token'), events=[], editing=null, range='week', register=false;
+let token=localStorage.getItem('agenda_token'), events=[], editing=null, range='week', register=false;
 const pad=n=>String(n).padStart(2,'0');
 const localValue=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const dayValue=d=>localValue(d).slice(0,10);
@@ -17,8 +17,8 @@ function showAuth(){ $('auth').hidden=false;$('app').hidden=true;$('editor').hid
 function showApp(user){ $('auth').hidden=true;$('app').hidden=false;$('logout').hidden=false;$('greeting').textContent=`Hola, ${user.name.split(' ')[0]}`; }
 function changeTab(value){register=value;$('nameWrap').hidden=!value;$('name').required=value;$('password').autocomplete=value?'new-password':'current-password';$('authSubmit').textContent=value?'Crear cuenta':'Ingresar';$('loginTab').classList.toggle('active',!value);$('registerTab').classList.toggle('active',value);}
 $('loginTab').onclick=()=>changeTab(false);$('registerTab').onclick=()=>changeTab(true);
-$('authForm').onsubmit=async e=>{e.preventDefault();try {const data=await request(register?'/register':'/login','POST',{name:$('name').value,email:$('email').value,password:$('password').value});token=data.token;sessionStorage.setItem('agenda_token',token);$('password').value='';showApp(data.user);await refresh();}catch(err){notice(err.message);}};
-$('logout').onclick=async()=>{try{await request('/logout','POST');}catch{} token=null;sessionStorage.removeItem('agenda_token');showAuth();};
+$('authForm').onsubmit=async e=>{e.preventDefault();try {const data=await request(register?'/register':'/login','POST',{name:$('name').value,email:$('email').value,password:$('password').value});token=data.token;localStorage.setItem('agenda_token',token);$('password').value='';showApp(data.user);await refresh();}catch(err){notice(err.message);}};
+$('logout').onclick=async()=>{try{await request('/logout','POST');}catch{} token=null;localStorage.removeItem('agenda_token');showAuth();};
 function currentRange(){const now=new Date(), start=new Date(now), end=new Date(now);start.setHours(0,0,0,0);end.setHours(0,0,0,0);end.setDate(end.getDate()+(range==='today'?1:7));return {start,end};}
 async function refresh(){const {start,end}=currentRange();const data=await request(`/events?from=${encodeURIComponent(start.toISOString())}&to=${encodeURIComponent(end.toISOString())}`);events=data.events;render();$('navToday').setAttribute('aria-current',range==='today'?'page':'false');$('navWeek').setAttribute('aria-current',range==='week'?'page':'false');}
 function makeButton(text,handler){const b=document.createElement('button');b.textContent=text;b.onclick=handler;return b;}
@@ -45,4 +45,4 @@ $('dictation').onchange=()=>{const text=$('dictation').value.trim();if(!text)ret
 const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(!Recognition){$('voiceBtn').disabled=true;$('voiceStatus').textContent='El dictado por voz no está disponible en este navegador. Puedes escribir.';}
 else $('voiceBtn').onclick=()=>{const rec=new Recognition();rec.lang='es-PE';rec.interimResults=false;rec.onresult=e=>{$('dictation').value=e.results[0][0].transcript;$('dictation').dispatchEvent(new Event('change'));};rec.onerror=()=>notice('No se pudo captar la voz. Puedes escribir la actividad.');rec.start();$('voiceStatus').textContent='Escuchando…';rec.onend=()=>$('voiceStatus').textContent='';};
-if(token)request('/me').then(({user})=>{showApp(user);return refresh();}).catch(()=>{token=null;sessionStorage.removeItem('agenda_token');showAuth();});else showAuth();
+if(token)request('/me').then(({user})=>{showApp(user);return refresh();}).catch(err=>{if(err.details?.error==='Inicia sesión para continuar.'){token=null;localStorage.removeItem('agenda_token');showAuth();}else {showAuth();notice(err.message);}});else showAuth();

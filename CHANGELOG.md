@@ -2,6 +2,12 @@
 
 Formato por versión: qué cambió, por qué y qué falta validar.
 
+## 0.2.1 — 2026-12-28
+
+- Corregidas las instrucciones de migración D1 con una plantilla local de configuración.
+- La sesión persiste al reabrir la app móvil; cerrar sesión elimina el token del dispositivo.
+- Añadidos `package-lock.json` y una comprobación automática en GitHub Actions (pruebas, sintaxis y compilación de Pages Functions).
+
 ## 0.2.0 — 2026-12-28
 
 ### Cambiado

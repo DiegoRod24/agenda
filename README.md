@@ -16,16 +16,16 @@ Agenda móvil instalable (PWA), pensada inicialmente para un familiar y preparad
 
 ## Ejecutar en tu computadora
 
-1. Instala Node.js y ejecuta `npm install`.
-2. Crea la base de datos con `npx wrangler d1 create agenda-familiar` y guarda el `database_id` recibido.
-3. Ejecuta `npm run db:local` y luego `npm run dev -- --d1 DB=TU_DATABASE_ID`.
+1. Instala Node.js y ejecuta `npm ci`.
+2. Crea la base de datos con `npx wrangler d1 create agenda-familiar`. Copia `wrangler.example.jsonc` a `wrangler.jsonc` y reemplaza `database_id` con el ID real recibido. Este archivo local se ignora en Git.
+3. Ejecuta `npm run db:local` y luego `npm run dev`. Wrangler usa una copia local de D1 para el desarrollo.
 4. Abre la URL local que muestre Wrangler. Ejecuta `npm test` para las reglas de horarios.
 
 ## Publicar cuando tengas GitHub y Cloudflare
 
 1. Conecta `DiegoRod24/agenda` a tu proyecto Pages `agenda-aob`, rama de producción `main`, directorio raíz vacío, comando de compilación vacío y directorio de salida `public`.
 2. Crea D1 con nombre `agenda-familiar`. En Workers & Pages → `agenda-aob` → Settings → Bindings, añade una conexión D1 llamada exactamente `DB`, selecciona esa base y vuelve a desplegar. Configura el vínculo tanto para producción como para vista previa si usarás ambas.
-3. Aplica la migración antes de registrar usuarios: `npx wrangler d1 migrations apply agenda-familiar --remote`. Comprueba la cuenta y base elegidas antes de ejecutar el comando.
+3. Con el archivo local `wrangler.jsonc` configurado, aplica la migración antes de registrar usuarios: `npm run db:remote`. Comprueba la cuenta y base elegidas antes de ejecutar el comando.
 4. Si no hay integración Git, ejecuta `npm run deploy` desde una sesión Wrangler autenticada. Las Pages Functions en `functions/api/` requieren despliegue de proyecto, no subir solo `public/` como archivos sueltos.
 5. Comprueba `/api/me`: debe responder `401` (sin sesión). Si responde `503`, falta vincular `DB`; si responde `404` de Cloudflare, todavía no se desplegaron las Functions. Registra una cuenta de prueba y verifica actividades desde dos teléfonos.
 
@@ -33,7 +33,7 @@ Mantén producción en `main` y desarrolla en ramas por función. El historial d
 
 ## Seguridad y datos
 
-Contraseñas derivadas con PBKDF2/SHA-256 y sal por cuenta; sesiones aleatorias con vencimiento de 30 días y token guardado en `sessionStorage` del navegador. Toda consulta SQL de eventos filtra por usuario y usa parámetros. Es un punto de partida, no una auditoría de seguridad. Antes de ofrecer acceso público, incorporar recuperación y verificación de correo, protección contra fuerza bruta y una revisión de seguridad. Los horarios se guardan en UTC y se presentan en la zona local del dispositivo; el diseño de zona horaria por cuenta queda para la siguiente etapa.
+Contraseñas derivadas con PBKDF2/SHA-256 y sal por cuenta; sesiones aleatorias con vencimiento de 30 días y token guardado en `localStorage` para que siga abierta al cerrar y reabrir la app. Cierra sesión en dispositivos compartidos. Toda consulta SQL de eventos filtra por usuario y usa parámetros. Es un punto de partida, no una auditoría de seguridad. Antes de ofrecer acceso público, incorporar recuperación y verificación de correo, protección contra fuerza bruta y una revisión de seguridad. Los horarios se guardan en UTC y se presentan en la zona local del dispositivo; el diseño de zona horaria por cuenta queda para la siguiente etapa.
 
 ## Organización
 
