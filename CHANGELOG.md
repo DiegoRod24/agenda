@@ -2,6 +2,12 @@
 
 Formato por versión: qué cambió, por qué y qué falta validar.
 
+## 0.3.2 — 2026-12-28
+
+- Comprobación `/api/health` de las tres tablas necesarias sin devolver datos de usuarios.
+- Inicio de sesión devuelve error 401 para una cuenta inexistente sin ejecutar una derivación de contraseña innecesaria.
+- Pruebas de ambas rutas para facilitar la revisión del primer registro.
+
 ## 0.3.1 — 2026-12-28
 
 - Registro acepta contraseñas desde 8 caracteres en el formulario y en la API; se permiten contraseñas más largas.

@@ -33,6 +33,10 @@ async function conflicts(db,userId,event,exclude='') {
 }
 async function api(request,env,url) {
  const db=env.DB, path=url.pathname, method=request.method;
+ if (path==='/api/health' && method==='GET') {
+  for (const table of ['users','sessions','events']) await db.prepare(`SELECT 1 FROM ${table} LIMIT 1`).first();
+  return json({status:'ready'});
+ }
  if (path==='/api/register' && method==='POST') {
   const b=await body(request), name=String(b?.name||'').trim(), email=String(b?.email||'').trim().toLowerCase();
   if (!name || name.length>100 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length>254 || typeof b?.password!=='string' || b.password.length<8 || b.password.length>128) return bad('Ingresa nombre, correo y una contraseña de al menos 8 caracteres.');
@@ -44,9 +48,9 @@ async function api(request,env,url) {
  if (path==='/api/login' && method==='POST') {
   const b=await body(request), email=String(b?.email||'').trim().toLowerCase();
   const user=await db.prepare('SELECT * FROM users WHERE email=?').bind(email).first();
-  const salt=user?.salt||'00000000000000000000000000000000', expected=user?.password_hash||'0'.repeat(64);
-  const actual=await derive(String(b?.password||''),salt);
-  if (!user || actual!==expected) return bad('Correo o contraseña incorrectos.',401);
+  if (!user) return bad('Correo o contraseña incorrectos.',401);
+  const actual=await derive(String(b?.password||''),user.salt);
+  if (actual!==user.password_hash) return bad('Correo o contraseña incorrectos.',401);
   return json({token:await issueSession(db,user.id),user:{id:user.id,name:user.name,email:user.email,timezone:user.timezone}});
  }
  const user=await session(request,db);

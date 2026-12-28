@@ -1,0 +1,19 @@
+import {test} from 'node:test';
+import {strict as assert} from 'node:assert';
+import worker from '../src/worker.js';
+
+test('health checks required tables without exposing user data', async () => {
+  const statements=[];
+  const DB={prepare(sql){statements.push(sql);return {first:async()=>null};}};
+  const response=await worker.fetch(new Request('https://example.test/api/health'),{DB});
+  assert.equal(response.status,200);
+  assert.deepEqual(await response.json(),{status:'ready'});
+  assert.deepEqual(statements,['SELECT 1 FROM users LIMIT 1','SELECT 1 FROM sessions LIMIT 1','SELECT 1 FROM events LIMIT 1']);
+});
+
+test('unknown account gets a normal login error', async () => {
+  const DB={prepare(){return {bind(){return {first:async()=>null};}};}};
+  const response=await worker.fetch(new Request('https://example.test/api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:'none@example.test',password:'incorrect'})}),{DB});
+  assert.equal(response.status,401);
+  assert.deepEqual(await response.json(),{error:'Correo o contraseña incorrectos.'});
+});
