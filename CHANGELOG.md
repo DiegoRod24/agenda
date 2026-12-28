@@ -2,6 +2,12 @@
 
 Formato por versión: qué cambió, por qué y qué falta validar.
 
+## 0.3.5 — 2026-12-28
+
+- Corregido el registro: Cloudflare Web Crypto rechaza PBKDF2 con más de 100.000 iteraciones; el código pedía 210.000, por lo que no guardaba ninguna cuenta.
+- La derivación usa ahora 100.000 iteraciones, dentro del límite confirmado en producción.
+- Retirada la ruta temporal de diagnóstico después de identificar el error.
+
 ## 0.3.4 — 2026-12-28
 
 - La comprobación de salud verifica todas las columnas que usa la API, además de la existencia de tablas.

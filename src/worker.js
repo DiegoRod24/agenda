@@ -7,7 +7,7 @@ const random = n => hex(crypto.getRandomValues(new Uint8Array(n)));
 async function hash(text) {return hex(await crypto.subtle.digest('SHA-256',encoder.encode(text)));}
 async function derive(password,salt) {
  const key=await crypto.subtle.importKey('raw',encoder.encode(password),'PBKDF2',false,['deriveBits']);
- return hex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:encoder.encode(salt),iterations:210000,hash:'SHA-256'},key,256));
+ return hex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:encoder.encode(salt),iterations:100000,hash:'SHA-256'},key,256));
 }
 async function body(request) {try {return await request.json();} catch {return null;}}
 function validDate(s) {return typeof s==='string' && /^\d{4}-\d\d-\d\dT/.test(s) && !Number.isNaN(Date.parse(s)) && new Date(s).toISOString()===s;}
@@ -33,10 +33,6 @@ async function conflicts(db,userId,event,exclude='') {
 }
 async function api(request,env,url) {
  const db=env.DB, path=url.pathname, method=request.method;
- if (path==='/api/diagnostic-auth' && method==='POST') {
-  try {const value=await derive('diagnostic-only',random(16));return json({status:'ready',bytes:value.length/2});}
-  catch (error) {return json({error_name:String(error?.name),error_message:String(error?.message)},500);}
- }
  if (path==='/api/health' && method==='GET') {
   await db.prepare('SELECT id,name,email,salt,password_hash,timezone,created_at FROM users LIMIT 1').first();
   await db.prepare('SELECT token_hash,user_id,expires_at FROM sessions LIMIT 1').first();
