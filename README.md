@@ -1,6 +1,6 @@
 # Mi Agenda Familiar
 
-Agenda móvil instalable (PWA), pensada inicialmente para un familiar y preparada para cuentas individuales. Estado: **prototipo funcional local; no desplegado**.
+Agenda móvil instalable (PWA), pensada inicialmente para un familiar y preparada para cuentas individuales. Repositorio: https://github.com/DiegoRod24/agenda. Proyecto Cloudflare Pages: https://agenda-aob.pages.dev/. **El código publicado en GitHub no implica que la web esté desplegada ni que la base de datos ya esté conectada.**
 
 ## Funciona hoy
 
@@ -17,18 +17,19 @@ Agenda móvil instalable (PWA), pensada inicialmente para un familiar y preparad
 ## Ejecutar en tu computadora
 
 1. Instala Node.js y ejecuta `npm install`.
-2. Crea la base de datos con `npx wrangler d1 create agenda-familiar` y copia el `database_id` recibido a `wrangler.jsonc`.
-3. Ejecuta `npm run db:local` y luego `npm run dev`.
+2. Crea la base de datos con `npx wrangler d1 create agenda-familiar` y guarda el `database_id` recibido.
+3. Ejecuta `npm run db:local` y luego `npm run dev -- --d1 DB=TU_DATABASE_ID`.
 4. Abre la URL local que muestre Wrangler. Ejecuta `npm test` para las reglas de horarios.
 
 ## Publicar cuando tengas GitHub y Cloudflare
 
-1. Crea un repositorio **privado** en GitHub y sube el contenido de esta carpeta. Nunca subas contraseñas, tokens ni datos reales de reuniones.
-2. Crea una base D1 en Cloudflare, sustituye el ID de ejemplo en `wrangler.jsonc` y ejecuta `npm run db:remote`.
-3. Ejecuta `npm run deploy`. Cloudflare publicará el Worker y los archivos de `public/` en la misma aplicación.
-4. Comprueba registro, aislamiento de cuentas, horarios, enlaces y comportamiento en los teléfonos antes de compartirla.
+1. Conecta `DiegoRod24/agenda` a tu proyecto Pages `agenda-aob`, rama de producción `main`, directorio raíz vacío, comando de compilación vacío y directorio de salida `public`.
+2. Crea D1 con nombre `agenda-familiar`. En Workers & Pages → `agenda-aob` → Settings → Bindings, añade una conexión D1 llamada exactamente `DB`, selecciona esa base y vuelve a desplegar. Configura el vínculo tanto para producción como para vista previa si usarás ambas.
+3. Aplica la migración antes de registrar usuarios: `npx wrangler d1 migrations apply agenda-familiar --remote`. Comprueba la cuenta y base elegidas antes de ejecutar el comando.
+4. Si no hay integración Git, ejecuta `npm run deploy` desde una sesión Wrangler autenticada. Las Pages Functions en `functions/api/` requieren despliegue de proyecto, no subir solo `public/` como archivos sueltos.
+5. Comprueba `/api/me`: debe responder `401` (sin sesión). Si responde `503`, falta vincular `DB`; si responde `404` de Cloudflare, todavía no se desplegaron las Functions. Registra una cuenta de prueba y verifica actividades desde dos teléfonos.
 
-Para conectar GitHub a despliegues automáticos, configura la integración de Git con Workers en el panel de Cloudflare cuando exista el repositorio. Mantén producción en `main` y desarrolla en ramas por función. El historial de Git conserva cada cambio; `CHANGELOG.md` resume las entregas y `docs/DECISIONES.md` explica por qué se hicieron.
+Mantén producción en `main` y desarrolla en ramas por función. El historial de Git conserva cada cambio; `CHANGELOG.md` resume las entregas y `docs/DECISIONES.md` explica por qué se hicieron. La misma cuenta puede iniciar sesión desde celular y laptop: los eventos viven en D1; la sesión de cada navegador es independiente.
 
 ## Seguridad y datos
 
@@ -36,4 +37,4 @@ Contraseñas derivadas con PBKDF2/SHA-256 y sal por cuenta; sesiones aleatorias 
 
 ## Organización
 
-`public/` interfaz; `src/` API y lógica; `migrations/` estructura D1; `tests/` pruebas; `docs/` decisiones y plan. Consultar [plan de trabajo](docs/PLAN.md) antes de desarrollar funciones nuevas.
+`public/` interfaz; `functions/api/` entrada de Cloudflare Pages; `src/` API y lógica; `migrations/` estructura D1; `tests/` pruebas; `docs/` decisiones y plan. Consultar [plan de trabajo](docs/PLAN.md) antes de desarrollar funciones nuevas.

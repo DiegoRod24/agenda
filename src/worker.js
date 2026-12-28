@@ -93,6 +93,7 @@ async function api(request,env,url) {
 }
 export default {async fetch(request,env) {
  const url=new URL(request.url);
- if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
+ if (!url.pathname.startsWith('/api/')) return bad('Ruta no encontrada.',404);
+ if (!env.DB) return bad('La base de datos aún no está conectada a Cloudflare Pages.',503);
  try {return await api(request,env,url);} catch (error) {console.error(error);return bad('Ocurrió un problema. Intenta nuevamente.',500);}
 }};

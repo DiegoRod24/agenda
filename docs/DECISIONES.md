@@ -2,7 +2,7 @@
 
 ## 001 — Aplicación web instalable
 
-**Fecha:** 2026-12-28. **Decisión:** PWA con interfaz adaptable y un Worker de Cloudflare para API y archivos estáticos. **Motivo:** un solo código para teléfono y escritorio, instalación sencilla y actualizaciones centralizadas. **Revisar si:** los avisos o el dictado muestran límites en los teléfonos de la familia.
+**Fecha:** 2026-12-28. **Decisión:** PWA con interfaz adaptable y Cloudflare Pages Functions para la API. **Motivo:** un solo código para teléfono y escritorio, instalación sencilla, actualizaciones centralizadas y compatibilidad con el proyecto Pages `agenda-aob`. **Revisar si:** los avisos o el dictado muestran límites en los teléfonos de la familia.
 
 ## 002 — Datos y aislamiento
 
