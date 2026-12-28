@@ -8,7 +8,7 @@ test('health checks required tables without exposing user data', async () => {
   const response=await worker.fetch(new Request('https://example.test/api/health'),{DB});
   assert.equal(response.status,200);
   assert.deepEqual(await response.json(),{status:'ready'});
-  assert.deepEqual(statements,['SELECT 1 FROM users LIMIT 1','SELECT 1 FROM sessions LIMIT 1','SELECT 1 FROM events LIMIT 1']);
+  assert.deepEqual(statements,['SELECT id,name,email,salt,password_hash,timezone,created_at FROM users LIMIT 1','SELECT token_hash,user_id,expires_at FROM sessions LIMIT 1','SELECT id,user_id,title,starts_at,ends_at,location,meet_url,notes,status,created_at,updated_at FROM events LIMIT 1']);
 });
 
 test('unknown account gets a normal login error', async () => {

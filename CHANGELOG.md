@@ -2,6 +2,10 @@
 
 Formato por versión: qué cambió, por qué y qué falta validar.
 
+## 0.3.4 — 2026-12-28
+
+- La comprobación de salud verifica todas las columnas que usa la API, además de la existencia de tablas.
+
 ## 0.3.3 — 2026-12-28
 
 - El registro distingue un correo ya existente de un error interno; no convierte cualquier fallo en “correo rechazado”.
