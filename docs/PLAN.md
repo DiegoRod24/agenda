@@ -2,7 +2,7 @@
 
 ## Entrega 1 — base local (implementada)
 
-Registro, inicio, eventos, cruces, horarios libres, enlace de Meet, dictado asistido y calendario mensual. La interfaz se publicó en Pages; falta asociar y migrar D1 antes de usar cuentas. Verificar con `npm test` y pruebas manuales en celular.
+Registro, inicio, eventos, cruces, horarios libres, enlace de Meet, dictado asistido y calendario mensual. La interfaz está publicada en Pages y D1 está enlazada; las cuentas ya funcionan. La voz propone título y horario solo cuando reconoce ambos datos y exige revisión. Verificar con `npm test` y pruebas manuales en celular.
 
 ## Entrega 2 — avisos fiables (prioridad máxima)
 

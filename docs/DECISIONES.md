@@ -15,3 +15,7 @@
 ## 004 — Recordatorios
 
 **Decisión:** no afirmar que los avisos están operativos hasta implementar y probar suscripciones Web Push, tarea programada, permisos y reintentos. **Motivo:** un recordatorio que parece activado pero no llega puede perjudicar al usuario.
+
+## 005 — Dictado y duración coherente
+
+**Fecha:** 2026-12-28. **Decisión:** analizar el texto solo cuando haya fecha y hora reconocibles, limpiar la expresión temporal del título y conservar el texto original editable. **Motivo:** una frase irrelevante dictada no debe reemplazar el nombre de la actividad. Al cambiar el inicio de una actividad nueva, el fin se calcula a una hora después hasta que la persona edite el fin; si la duración supera 24 horas, se muestra un error específico junto al campo. No hay guardado automático.

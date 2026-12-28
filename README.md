@@ -1,19 +1,27 @@
 # Mi Agenda Familiar
 
-Agenda móvil instalable (PWA), pensada inicialmente para un familiar y preparada para cuentas individuales. Repositorio: https://github.com/DiegoRod24/agenda. Proyecto Cloudflare Pages: https://agenda-aob.pages.dev/. **El código publicado en GitHub no implica que la web esté desplegada ni que la base de datos ya esté conectada.**
+Agenda móvil instalable (PWA), pensada inicialmente para un familiar y preparada para cuentas individuales. Repositorio: https://github.com/DiegoRod24/agenda. Proyecto Cloudflare Pages: https://agenda-aob.pages.dev/. Producción: Pages conectado a D1 con el binding `DB`.
 
 ## Funciona hoy
 
 - Registro e inicio de sesión; cada usuario accede solo a sus actividades.
 - Crear y editar actividad, marcarla como realizada o cancelarla.
-- Vista de hoy y de los próximos siete días.
+- Calendario mensual y actividades del día seleccionado.
 - Detectar cruces de horario y consultar espacios disponibles de 08:00 a 20:00.
 - Añadir enlace HTTPS para abrir una reunión.
-- Dictado mediante reconocimiento de voz del navegador cuando está disponible. Reconoce de forma limitada «hoy/mañana/pasado mañana a las 10»; el usuario revisa y confirma los campos.
+- Dictado asistido cuando el navegador lo permite. Reconoce «hoy/mañana/pasado mañana a las 10», fechas como «5 de enero de 2027 a las 10» y duraciones como «por 30 minutos». Solo propone campos si entiende fecha y hora; siempre debes revisar y pulsar Guardar.
 - Diseño adaptable e instalable desde el navegador.
 - Calendario mensual con acceso rápido a enero de 2027, navegación entre meses, actividades del día y resumen de próximas actividades.
 
 **Pendiente antes de uso diario:** notificaciones remotas automáticas, horarios recurrentes, recuperación de contraseña, verificación de correo, límites de intentos de acceso y validación en móviles físicos. No confiar en el prototipo como única fuente de recordatorios.
+
+## Dictar una actividad
+
+1. Pulsa **Nueva actividad** y di o escribe «Reunión con Carlos el 5 de enero de 2027 a las 10 por 30 minutos».
+2. Revisa título, fecha de inicio y fin. La duración predeterminada es una hora; el máximo es 24 horas. Si cambias el inicio, el fin se mueve a una hora después hasta que edites el fin manualmente.
+3. Pulsa **Guardar actividad**. Si no se reconoce fecha y hora, el dictado queda visible sin alterar el formulario. Puedes usar el texto como título de forma explícita.
+
+El dictado depende del navegador y puede interpretar mal palabras. No uses el texto reconocido sin revisarlo.
 
 ## Ejecutar en tu computadora
 
@@ -30,7 +38,7 @@ Agenda móvil instalable (PWA), pensada inicialmente para un familiar y preparad
 4. Si no hay integración Git, ejecuta `npm run deploy` desde una sesión Wrangler autenticada. Las Pages Functions en `functions/api/` requieren despliegue de proyecto, no subir solo `public/` como archivos sueltos.
 5. Comprueba `/api/me`: debe responder `401` (sin sesión). Si responde `503`, falta vincular `DB`; si responde `404` de Cloudflare, todavía no se desplegaron las Functions. Registra una cuenta de prueba y verifica actividades desde dos teléfonos.
 
-**Estado comprobado el 2026-12-28:** la portada ya responde `200`, pero `/api/me` responde `503`: todavía falta el binding D1 `DB`. La interfaz puede verse, pero el registro no funcionará hasta crear la base, asociarla y ejecutar `migrations/0001_initial.sql`.
+**Estado comprobado el 2026-12-28:** registro e inicio de sesión operativos en producción con D1. `/api/health` responde listo. Las instrucciones anteriores sirven para recrear otro entorno; no crees otra base para la instalación actual.
 
 Mantén producción en `main` y desarrolla en ramas por función. El historial de Git conserva cada cambio; `CHANGELOG.md` resume las entregas y `docs/DECISIONES.md` explica por qué se hicieron. La misma cuenta puede iniciar sesión desde celular y laptop: los eventos viven en D1; la sesión de cada navegador es independiente.
 

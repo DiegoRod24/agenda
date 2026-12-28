@@ -14,3 +14,5 @@ label{display:block;font-size:.88rem;font-weight:800;margin-top:16px;color:#2549
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
 .calendar-shortcuts{display:flex;gap:5px}.calendar-shortcuts button{min-height:40px;padding:8px 11px}
+
+.inline-feedback,.inline-error{padding:11px 13px;border-radius:10px;line-height:1.45;font-size:.89rem;margin:8px 0 15px}.inline-feedback{background:#e7f4ed;color:#245e55}.inline-error{background:#fff1eb;color:#a33e2c}input[aria-invalid=true]{border-color:#b84d39}.editor-card .input-hint{margin:7px 0 14px}#useDictationTitle{margin-bottom:17px}

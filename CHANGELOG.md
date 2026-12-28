@@ -2,6 +2,13 @@
 
 Formato por versión: qué cambió, por qué y qué falta validar.
 
+## 0.4.0 — 2026-12-28
+
+- Dictado conservador: frases sin fecha y hora ya no reemplazan el título ni el horario; botón explícito para usar el texto como título.
+- Fechas relativas o concretas, horas y duración opcional producen una propuesta editable. El texto original permanece a la vista; no se guarda automáticamente.
+- Al cambiar el inicio de una actividad nueva, el fin queda una hora después. Las duraciones mayores de 24 horas muestran el error junto a los campos antes de enviar.
+- Pruebas de voz para frase irrelevante, fecha de 2027, duración y fecha inválida. Documentación de uso y decisión técnica actualizadas.
+
 ## 0.3.5 — 2026-12-28
 
 - Corregido el registro: Cloudflare Web Crypto rechaza PBKDF2 con más de 100.000 iteraciones; el código pedía 210.000, por lo que no guardaba ninguna cuenta.

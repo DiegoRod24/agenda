@@ -1,3 +1,4 @@
+import {parseVoiceNote} from './voice.js';
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
 const localKey = date => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
@@ -8,7 +9,7 @@ const formatDate = date => new Intl.DateTimeFormat('es-PE', {weekday:'long', day
 const monthName = date => new Intl.DateTimeFormat('es-PE', {month:'long', year:'numeric'}).format(date);
 let token = localStorage.getItem('agenda_token');
 let user = null, events = [], selected = dayStart(new Date()), month = new Date(selected.getFullYear(), selected.getMonth(), 1), editing = null, registering = false;
-let messageTimer;
+let messageTimer, endEdited = false;
 function notice(message) { $('message').textContent = message; clearTimeout(messageTimer); messageTimer = setTimeout(() => $('message').textContent = '', 8500); }
 async function api(path, method='GET', data) {
   let response;
@@ -40,15 +41,36 @@ function selectDate(date){selected=dayStart(date);if(month.getMonth()!==date.get
 function moveMonth(delta){month=new Date(month.getFullYear(),month.getMonth()+delta,1);selected=new Date(month);$('freeDate').value=localKey(selected);refresh().catch(error=>notice(error.message));}
 $('prevMonth').onclick=()=>moveMonth(-1);$('nextMonth').onclick=()=>moveMonth(1);$('jumpToday').onclick=()=>{selectDate(new Date());$('calendarSection').scrollIntoView({behavior:'smooth'});};$('jump2027').onclick=()=>{selectDate(new Date(2027,0,1));$('calendarSection').scrollIntoView({behavior:'smooth'});};
 $('navToday').onclick=()=>{$('jumpToday').click();};$('navCalendar').onclick=()=>$('calendarSection').scrollIntoView({behavior:'smooth'});$('navFree').onclick=()=>$('availabilitySection').scrollIntoView({behavior:'smooth'});
-function openEditor(item=null){editing=item;$('editorTitle').textContent=item?'Editar actividad':'Nueva actividad';$('title').value=item?.title||'';const suggested=new Date(selected);suggested.setHours(9,0,0,0);$('start').value=item?localValue(new Date(item.starts_at)):localValue(suggested);suggested.setHours(10);$('end').value=item?localValue(new Date(item.ends_at)):localValue(suggested);$('location').value=item?.location||'';$('meet').value=item?.meet_url||'';$('notes').value=item?.notes||'';$('dictation').value='';$('app').hidden=true;$('editor').hidden=false;window.scrollTo({top:0,behavior:'smooth'});}
+function openEditor(item=null){editing=item;$('editorTitle').textContent=item?'Editar actividad':'Nueva actividad';$('title').value=item?.title||'';const suggested=new Date(selected);suggested.setHours(9,0,0,0);$('start').value=item?localValue(new Date(item.starts_at)):localValue(suggested);suggested.setHours(10);$('end').value=item?localValue(new Date(item.ends_at)):localValue(suggested);$('location').value=item?.location||'';$('meet').value=item?.meet_url||'';$('notes').value=item?.notes||'';$('dictation').value='';$('dictationFeedback').hidden=true;$('useDictationTitle').hidden=true;$('timeError').hidden=true;endEdited=Boolean(item);$('app').hidden=true;$('editor').hidden=false;window.scrollTo({top:0,behavior:'smooth'});}
 function closeEditor(){$('editor').hidden=true;$('app').hidden=false;editing=null;window.scrollTo({top:0,behavior:'smooth'});}
 $('newBtn').onclick=()=>openEditor();$('navNew').onclick=()=>openEditor();$('addSelected').onclick=()=>openEditor();$('cancelEdit').onclick=closeEditor;$('backBtn').onclick=closeEditor;
 async function updateStatus(item,status){if(status==='cancelled'&&!confirm('¿Cancelar esta actividad?'))return;try{await api(`/events/${item.id}`,'PUT',{...item,status});await refresh();notice(status==='done'?'Actividad marcada como realizada.':'Actividad cancelada.');}catch(error){notice(error.message);}}
-$('eventForm').onsubmit=async event=>{event.preventDefault();const start=new Date($('start').value),end=new Date($('end').value);if(!Number.isFinite(start.getTime())||!Number.isFinite(end.getTime())||end<=start){notice('La hora final debe ser posterior al inicio.');return;}const data={title:$('title').value,starts_at:start.toISOString(),ends_at:end.toISOString(),location:$('location').value,meet_url:$('meet').value,notes:$('notes').value,...(editing?{status:editing.status}:{})};const button=$('saveEvent');button.disabled=true;try{await api(editing?`/events/${editing.id}`:'/events',editing?'PUT':'POST',data);selected=dayStart(start);month=new Date(start.getFullYear(),start.getMonth(),1);$('freeDate').value=localKey(selected);closeEditor();await refresh();notice('Actividad guardada.');}catch(error){notice(error.details?.conflicts?`${error.message} Coincide con: ${error.details.conflicts.map(item=>`${item.title} (${formatTime(item.starts_at)})`).join(', ')}.`:error.message);}finally{button.disabled=false;}};
+$('eventForm').onsubmit=async event=>{event.preventDefault();if(!validateTime(true))return;const start=new Date($('start').value),end=new Date($('end').value);const data={title:$('title').value,starts_at:start.toISOString(),ends_at:end.toISOString(),location:$('location').value,meet_url:$('meet').value,notes:$('notes').value,...(editing?{status:editing.status}:{})};const button=$('saveEvent');button.disabled=true;try{await api(editing?`/events/${editing.id}`:'/events',editing?'PUT':'POST',data);selected=dayStart(start);month=new Date(start.getFullYear(),start.getMonth(),1);$('freeDate').value=localKey(selected);closeEditor();await refresh();notice('Actividad guardada.');}catch(error){notice(error.details?.conflicts?`${error.message} Coincide con: ${error.details.conflicts.map(item=>`${item.title} (${formatTime(item.starts_at)})`).join(', ')}.`:error.message);}finally{button.disabled=false;}};
 $('freeDate').value=localKey(selected);
 $('freeBtn').onclick=async()=>{const value=$('freeDate').value;if(!value)return notice('Elige un día.');const from=new Date(`${value}T08:00`),to=new Date(`${value}T20:00`),container=$('freeSlots');try{const result=await api(`/availability?from=${encodeURIComponent(from.toISOString())}&to=${encodeURIComponent(to.toISOString())}`);container.replaceChildren();if(!result.slots.length){const p=document.createElement('p');p.textContent='No hay espacios libres en ese horario.';container.append(p);}else result.slots.forEach(slot=>{const badge=document.createElement('span');badge.textContent=`${formatTime(slot.starts_at)} – ${formatTime(slot.ends_at)}`;container.append(badge);});}catch(error){notice(error.message);}};
-function interpret(text){const lower=text.toLocaleLowerCase('es-PE');let date=dayStart(new Date());if(/pasado mañana/.test(lower))date.setDate(date.getDate()+2);else if(/mañana/.test(lower))date.setDate(date.getDate()+1);else if(!/hoy/.test(lower)){const months=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];const match=lower.match(/\b(\d{1,2})\s+de\s+(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)(?:\s+(?:de\s+)?(20\d{2}))?/);if(!match)return false;date=new Date(Number(match[3]||new Date().getFullYear()),months.indexOf(match[2]),Number(match[1]));if(date.getMonth()!==months.indexOf(match[2]))return false;}
-const time=lower.match(/(?:a\s+las|a\s+la)\s+(\d{1,2})(?::(\d{2}))?\s*(?:de la\s+)?(mañana|tarde|noche)?/);if(!time)return false;let hour=Number(time[1]);const minutes=Number(time[2]||0);if(hour>23||minutes>59)return false;if((time[3]==='tarde'||time[3]==='noche')&&hour<12)hour+=12;date.setHours(hour,minutes);$('start').value=localValue(date);date.setHours(date.getHours()+1);$('end').value=localValue(date);return true;}
-$('dictation').onchange=()=>{const text=$('dictation').value.trim();if(!text)return;$('title').value=text;notice(interpret(text)?'Revisa el nombre, día y horario antes de guardar.':'Copié tu idea al título. Completa la fecha y la hora.');};
+function validateTime(focus=false){
+  const start=new Date($('start').value),end=new Date($('end').value),duration=end-start;
+  const error=!Number.isFinite(duration)?'Completa la fecha y hora de inicio y fin.':duration<=0?'La hora de fin debe ser posterior al inicio.':duration>86400000?'La actividad no puede durar más de 24 horas. Corrige la hora de fin.':'';
+  $('timeError').textContent=error;$('timeError').hidden=!error;$('end').setAttribute('aria-invalid',String(Boolean(error)));
+  if(error&&focus)$('end').focus();return !error;
+}
+$('start').addEventListener('change',()=>{
+  const start=new Date($('start').value);
+  if(Number.isFinite(start.getTime())&&!endEdited)$('end').value=localValue(new Date(start.getTime()+3600000));
+  validateTime();
+});
+$('end').addEventListener('change',()=>{endEdited=true;validateTime();});
+$('dictation').addEventListener('change',()=>{
+  const text=$('dictation').value.trim(),feedback=$('dictationFeedback');
+  if(!text){feedback.hidden=true;$('useDictationTitle').hidden=true;return;}
+  const parsed=parseVoiceNote(text);
+  feedback.hidden=false;$('useDictationTitle').hidden=Boolean(parsed);
+  if(!parsed){feedback.textContent='No reconocí una fecha y hora completas. Escríbelas en el formulario o vuelve a dictar. Tu título y horario no cambiaron.';return;}
+  $('title').value=parsed.title.slice(0,160);
+  $('start').value=localValue(parsed.start);$('end').value=localValue(parsed.end);endEdited=false;
+  feedback.textContent=parsed.title?'Propuesta lista. Revisa el título y las dos fechas antes de guardar.':'Reconocí el horario. Escribe el nombre de la actividad antes de guardar.';
+  validateTime();
+});
+$('useDictationTitle').onclick=()=>{$('title').value=$('dictation').value.trim().slice(0,160);$('title').focus();$('dictationFeedback').textContent='Título copiado. Completa y revisa el horario antes de guardar.';$('useDictationTitle').hidden=true;};
 const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;if(!Recognition){$('voiceBtn').disabled=true;$('voiceStatus').textContent='Dictado no disponible en este navegador; puedes escribir.';}else $('voiceBtn').onclick=()=>{const recognition=new Recognition();recognition.lang='es-PE';recognition.interimResults=false;recognition.onresult=event=>{$('dictation').value=event.results[0][0].transcript;$('dictation').dispatchEvent(new Event('change'));};recognition.onerror=()=>notice('No se pudo escuchar. Prueba otra vez o escribe la actividad.');$('voiceStatus').textContent='Escuchando…';recognition.onend=()=>$('voiceStatus').textContent='';recognition.start();};
 if(token)api('/me').then(result=>{showApp(result.user);return refresh();}).catch(error=>{if(error.status===401){token=null;localStorage.removeItem('agenda_token');}showAuth();if(error.status!==401)notice(error.status===503?'La base de datos de la agenda aún no está activada.':error.message);});else showAuth();
