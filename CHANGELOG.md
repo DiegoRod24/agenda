@@ -2,6 +2,21 @@
 
 Formato por versión: qué cambió, por qué y qué falta validar.
 
+## 0.3.0 — 2026-12-28
+
+### Incorporado
+
+- Nueva identidad visual con colores verde profundo, menta y coral, portada de acceso y tarjetas legibles en celular.
+- Calendario mensual navegable, salto a enero de 2027, puntos de actividad y selección de día.
+- Vista de las actividades del día con acciones para editar, completar, cancelar y abrir el enlace de reunión.
+- Resumen mensual y de la próxima actividad; formulario de creación adaptado a pantallas pequeñas.
+- Dictado asistido con fechas relativas y fechas expresadas como «5 de enero de 2027», sujeto a confirmación antes de guardar.
+
+### Estado de publicación
+
+- Portada de Cloudflare Pages disponible. El registro depende todavía de conectar y migrar D1 con binding `DB`.
+- Avisos automáticos siguen pendientes; no se presenta una función ficticia de recordatorios.
+
 ## 0.2.1 — 2026-12-28
 
 - Corregidas las instrucciones de migración D1 con una plantilla local de configuración.

@@ -11,6 +11,7 @@ Agenda móvil instalable (PWA), pensada inicialmente para un familiar y preparad
 - Añadir enlace HTTPS para abrir una reunión.
 - Dictado mediante reconocimiento de voz del navegador cuando está disponible. Reconoce de forma limitada «hoy/mañana/pasado mañana a las 10»; el usuario revisa y confirma los campos.
 - Diseño adaptable e instalable desde el navegador.
+- Calendario mensual con acceso rápido a enero de 2027, navegación entre meses, actividades del día y resumen de próximas actividades.
 
 **Pendiente antes de uso diario:** notificaciones remotas automáticas, horarios recurrentes, recuperación de contraseña, verificación de correo, límites de intentos de acceso y validación en móviles físicos. No confiar en el prototipo como única fuente de recordatorios.
 
@@ -28,6 +29,8 @@ Agenda móvil instalable (PWA), pensada inicialmente para un familiar y preparad
 3. Con el archivo local `wrangler.jsonc` configurado, aplica la migración antes de registrar usuarios: `npm run db:remote`. Comprueba la cuenta y base elegidas antes de ejecutar el comando.
 4. Si no hay integración Git, ejecuta `npm run deploy` desde una sesión Wrangler autenticada. Las Pages Functions en `functions/api/` requieren despliegue de proyecto, no subir solo `public/` como archivos sueltos.
 5. Comprueba `/api/me`: debe responder `401` (sin sesión). Si responde `503`, falta vincular `DB`; si responde `404` de Cloudflare, todavía no se desplegaron las Functions. Registra una cuenta de prueba y verifica actividades desde dos teléfonos.
+
+**Estado comprobado el 2026-12-28:** la portada ya responde `200`, pero `/api/me` responde `503`: todavía falta el binding D1 `DB`. La interfaz puede verse, pero el registro no funcionará hasta crear la base, asociarla y ejecutar `migrations/0001_initial.sql`.
 
 Mantén producción en `main` y desarrolla en ramas por función. El historial de Git conserva cada cambio; `CHANGELOG.md` resume las entregas y `docs/DECISIONES.md` explica por qué se hicieron. La misma cuenta puede iniciar sesión desde celular y laptop: los eventos viven en D1; la sesión de cada navegador es independiente.
 
