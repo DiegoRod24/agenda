@@ -1,0 +1,17 @@
+# Decisiones técnicas
+
+## 001 — Aplicación web instalable
+
+**Fecha:** 2026-12-28. **Decisión:** PWA con interfaz adaptable y un Worker de Cloudflare para API y archivos estáticos. **Motivo:** un solo código para teléfono y escritorio, instalación sencilla y actualizaciones centralizadas. **Revisar si:** los avisos o el dictado muestran límites en los teléfonos de la familia.
+
+## 002 — Datos y aislamiento
+
+**Decisión:** D1 con `user_id` en eventos; todas las consultas pasan por sesión autenticada. **Motivo:** varios usuarios con agendas separadas. La tabla de sesiones almacena únicamente el resumen criptográfico del token.
+
+## 003 — Voz asistida y confirmación
+
+**Decisión:** dictado del navegador y reconocimiento conservador de fecha relativa. **Motivo:** la voz puede entender mal nombres, fechas y horas. La app nunca guarda automáticamente lo dictado; muestra campos editables para confirmar. Soporte variable por navegador.
+
+## 004 — Recordatorios
+
+**Decisión:** no afirmar que los avisos están operativos hasta implementar y probar suscripciones Web Push, tarea programada, permisos y reintentos. **Motivo:** un recordatorio que parece activado pero no llega puede perjudicar al usuario.

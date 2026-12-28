@@ -1,0 +1,21 @@
+# Plan de entregas
+
+## Entrega 1 — base local (implementada)
+
+Registro, inicio, eventos, cruces, horarios libres, enlace de Meet y dictado asistido. Verificar con `npm test` y pruebas manuales en navegador.
+
+## Entrega 2 — avisos fiables (prioridad máxima)
+
+Preferencias por cuenta y por evento: 2 días antes, mismo día y minutos antes. Web Push con permiso explícito y suscripciones por dispositivo. Tarea programada que respete zona horaria; registro de entrega, reintentos e idempotencia. Probar en Android y iPhone instalados, con app cerrada y teléfono bloqueado. Incorporar aviso visible cuando permisos estén desactivados.
+
+## Entrega 3 — acceso y comodidad
+
+Verificar correo, recuperación de contraseña, límite de intentos, sesiones por dispositivo y cierre remoto. Mejorar interpretación de voz para fechas concretas, duraciones y consultas; confirmación antes de cambiar eventos. Eventos recurrentes y reportes semanales.
+
+## Entrega 4 — conexiones opcionales
+
+Agenda compartida con invitación y permisos, sincronización con Google Calendar, propuesta de enlaces Meet y respaldo/exportación. Requerirá autorización explícita del dueño de la agenda para compartir sus eventos.
+
+## Forma de trabajar
+
+Una rama y un cambio coherente por función. Antes de fusionar: actualizar este plan si cambia el alcance, agregar prueba de comportamiento cuando corresponda, revisar en celular y resumir cambios en `CHANGELOG.md`. No registrar datos reales ni claves en Git.
