@@ -1,0 +1,15 @@
+# Revisión de la versión 0.5.0
+
+Antes de entregar una nueva versión, ejecutar `npm test`, `npm run check` y `git diff --check`. Revisar la compilación de GitHub Actions y la respuesta de `/api/health` en producción.
+
+## En un teléfono real con sesión iniciada
+
+1. Tocar **Hablar**, permitir el micrófono y decir «Reunión con Ana mañana a las 10». Ver la propuesta y comprobar fecha, hora y título. Confirmar con botón; revisar el calendario.
+2. Repetir con otra actividad y confirmar con la segunda pulsación del micrófono diciendo «confirmar». Verificar que exista una sola actividad.
+3. Probar «cancelar» ante una propuesta. Verificar que no aparezca en el calendario.
+4. Preguntar «¿Qué tengo hoy?» y «¿Qué tengo mañana?». Comprobar texto y audio según soporte del navegador.
+5. Intentar el mismo horario de una actividad existente. Debe mostrar el cruce y no crear otra. Usar **Editar detalles** para corregir la hora.
+6. Decir una frase sin fecha. No debe guardar; debe mostrar ayuda. Probar la entrada por texto y el formulario manual.
+7. Probar con 320 px de ancho, orientación vertical y horizontal, teclado abierto, navegador Android y Safari en iPhone. Verificar botones, scroll, permiso de micrófono y lectura.
+
+La prueba automatizada cubre interpretación y compilación. Este archivo distingue claramente las comprobaciones que aún requieren teléfonos físicos.

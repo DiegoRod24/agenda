@@ -19,3 +19,7 @@
 ## 005 — Dictado y duración coherente
 
 **Fecha:** 2026-12-28. **Decisión:** analizar el texto solo cuando haya fecha y hora reconocibles, limpiar la expresión temporal del título y conservar el texto original editable. **Motivo:** una frase irrelevante dictada no debe reemplazar el nombre de la actividad. Al cambiar el inicio de una actividad nueva, el fin se calcula a una hora después hasta que la persona edite el fin; si la duración supera 24 horas, se muestra un error específico junto al campo. No hay guardado automático.
+
+## 006 — Inicio conversacional con confirmación
+
+**Fecha:** 2026-12-28. **Decisión:** micrófono y texto en el inicio, interpretación local limitada a crear eventos y consultar hoy/mañana, propuesta visible y segundo toque o segundo dictado de confirmación. La consulta lee actividades desde la API de la cuenta; la propuesta no se guarda ni se sincroniza hasta confirmar. **Motivo:** reducir escritura sin crear compromisos por un error de reconocimiento. El micrófono se activa únicamente al tocarlo y la voz sintetizada solo responde a una consulta hablada. Un navegador incompatible conserva el camino por texto y formulario. Los cruces siguen validándose en servidor.

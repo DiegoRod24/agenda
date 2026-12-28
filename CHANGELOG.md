@@ -2,6 +2,13 @@
 
 Formato por versión: qué cambió, por qué y qué falta validar.
 
+## 0.5.0 — 2026-12-28
+
+- Tarjeta conversacional en el inicio con micrófono, entrada por texto, ejemplo y estados de escucha. Propuesta visible; confirmación por botón o segunda pulsación de voz. Cancelar no guarda nada.
+- Consultas «¿Qué tengo hoy/mañana?» desde la cuenta, con respuesta escrita y hablada cuando el navegador permite síntesis. Cruces detectados por la API se muestran por nombre y hora.
+- Logo vectorial propio para la marca y la PWA; ajustes táctiles y de disposición para pantallas pequeñas.
+- Resumen de próxima actividad con búsqueda de hasta 180 días; pruebas de comandos de voz, documentación y lista de revisión manual.
+
 ## 0.4.0 — 2026-12-28
 
 - Dictado conservador: frases sin fecha y hora ya no reemplazan el título ni el horario; botón explícito para usar el texto como título.

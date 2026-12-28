@@ -4,13 +4,17 @@
 
 Registro, inicio, eventos, cruces, horarios libres, enlace de Meet, dictado asistido y calendario mensual. La interfaz está publicada en Pages y D1 está enlazada; las cuentas ya funcionan. La voz propone título y horario solo cuando reconoce ambos datos y exige revisión. Verificar con `npm test` y pruebas manuales en celular.
 
+## Entrega 1.5 — inicio conversacional (implementada)
+
+Acción de voz y texto en el panel principal, consulta de hoy/mañana, confirmación de voz o toque, respuesta hablada cuando existe soporte, edición de detalles y mensaje ante cruce. No hay escucha permanente ni creación sin confirmación.
+
 ## Entrega 2 — avisos fiables (prioridad máxima)
 
 Preferencias por cuenta y por evento: 2 días antes, mismo día y minutos antes. Web Push con permiso explícito y suscripciones por dispositivo. Tarea programada que respete zona horaria; registro de entrega, reintentos e idempotencia. Probar en Android y iPhone instalados, con app cerrada y teléfono bloqueado. Incorporar aviso visible cuando permisos estén desactivados.
 
 ## Entrega 3 — acceso y comodidad
 
-Verificar correo, recuperación de contraseña, límite de intentos, sesiones por dispositivo y cierre remoto. Mejorar interpretación de voz para fechas concretas, duraciones y consultas; confirmación antes de cambiar eventos. Eventos recurrentes y reportes semanales.
+Verificar correo, recuperación de contraseña, límite de intentos, sesiones por dispositivo y cierre remoto. Ampliar interpretación de voz a días de la semana y consultas complejas; confirmación antes de cambiar eventos. Eventos recurrentes y reportes semanales.
 
 ## Entrega 4 — conexiones opcionales
 

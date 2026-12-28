@@ -1,1 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#204e4a"/><rect x="36" y="46" width="120" height="110" rx="12" fill="#fff"/><path d="M36 72h120" stroke="#73bd95" stroke-width="12"/><path d="m63 111 23 22 47-48" fill="none" stroke="#17675b" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" role="img" aria-label="Mi Agenda">
+ <defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#176f6a"/><stop offset="1" stop-color="#143e43"/></linearGradient></defs>
+ <rect width="192" height="192" rx="42" fill="url(#g)"/>
+ <rect x="34" y="43" width="124" height="113" rx="20" fill="#f8fbf7"/>
+ <path d="M34 75h124" stroke="#b8e5d2" stroke-width="13"/>
+ <path d="M65 36v19m62-19v19" stroke="#f8fbf7" stroke-width="11" stroke-linecap="round"/>
+ <circle cx="96" cy="113" r="27" fill="#dcefe4"/>
+ <path d="M96 96v21m-11-10v9m22-13v12m-33-3v7m44-12v12" stroke="#17736a" stroke-width="5" stroke-linecap="round"/>
+ <circle cx="145" cy="148" r="20" fill="#e99570"/><path d="m137 148 6 6 11-13" fill="none" stroke="#173f41" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
