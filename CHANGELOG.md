@@ -2,6 +2,11 @@
 
 Formato por versión: qué cambió, por qué y qué falta validar.
 
+## 0.3.1 — 2026-12-28
+
+- Registro acepta contraseñas desde 8 caracteres en el formulario y en la API; se permiten contraseñas más largas.
+- El mensaje ante un error 503 aclara que falta activar la base de datos y que la cuenta no se creó.
+
 ## 0.3.0 — 2026-12-28
 
 ### Incorporado

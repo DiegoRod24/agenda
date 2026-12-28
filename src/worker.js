@@ -35,7 +35,7 @@ async function api(request,env,url) {
  const db=env.DB, path=url.pathname, method=request.method;
  if (path==='/api/register' && method==='POST') {
   const b=await body(request), name=String(b?.name||'').trim(), email=String(b?.email||'').trim().toLowerCase();
-  if (!name || name.length>100 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length>254 || typeof b?.password!=='string' || b.password.length<12 || b.password.length>128) return bad('Ingresa nombre, correo y una contraseña de al menos 12 caracteres.');
+  if (!name || name.length>100 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length>254 || typeof b?.password!=='string' || b.password.length<8 || b.password.length>128) return bad('Ingresa nombre, correo y una contraseña de al menos 8 caracteres.');
   const id=crypto.randomUUID(), salt=random(16);
   try {await db.prepare('INSERT INTO users(id,name,email,salt,password_hash,created_at) VALUES(?,?,?,?,?,?)').bind(id,name,email,salt,await derive(b.password,salt),new Date().toISOString()).run();}
   catch {return bad('No se pudo registrar ese correo.',409);}
