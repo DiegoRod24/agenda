@@ -2,6 +2,13 @@
 
 Formato por versión: qué cambió, por qué y qué falta validar.
 
+## 0.7.0 — 2026-12-29
+
+- Enlace de Meet opcional en la revisión conversacional, con validación HTTPS antes de guardar.
+- Avisos visibles al abrir o volver a la agenda: actividades pendientes de hoy y de dentro de dos días; acceso directo a Meet.
+- Opciones por evento para exportar `.ics` y abrir un borrador de correo, sin envío automático.
+- Flujo de interacción y diseño de avisos Push, Google Calendar, Meet e invitados documentados por separado. Pruebas de agrupación y exportación.
+
 ## 0.6.0 — 2026-12-28
 
 - Fechas expresadas como día de semana o número, horas con palabras y duraciones habladas; validación de fechas imposibles y aclaración para «a las 3» sin mañana/tarde.

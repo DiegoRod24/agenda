@@ -1,4 +1,5 @@
 import {analyzeVoiceNote,voiceIntent} from './voice.js';
+import {reminderBuckets,eventIcs,invitationMailto} from './event-tools.js';
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
 const localKey = date => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
@@ -8,7 +9,7 @@ const formatTime = iso => new Intl.DateTimeFormat('es-PE', {hour:'2-digit', minu
 const formatDate = date => new Intl.DateTimeFormat('es-PE', {weekday:'long', day:'numeric', month:'long', year:'numeric'}).format(date);
 const monthName = date => new Intl.DateTimeFormat('es-PE', {month:'long', year:'numeric'}).format(date);
 let token = localStorage.getItem('agenda_token');
-let user = null, events = [], upcoming = [], selected = dayStart(new Date()), month = new Date(selected.getFullYear(), selected.getMonth(), 1), editing = null, registering = false;
+let user = null, events = [], upcoming = [], reminders = [], selected = dayStart(new Date()), month = new Date(selected.getFullYear(), selected.getMonth(), 1), editing = null, registering = false;
 let messageTimer, endEdited = false;
 function notice(message) { $('message').textContent = message; clearTimeout(messageTimer); messageTimer = setTimeout(() => $('message').textContent = '', 8500); }
 async function api(path, method='GET', data) {
@@ -27,16 +28,29 @@ $('registerTab').onclick = () => changeTab(true);
 $('authForm').onsubmit = async event => { event.preventDefault(); const button=$('authSubmit'); button.disabled=true; try { const result=await api(registering?'/register':'/login','POST',{name:$('name').value,email:$('email').value,password:$('password').value}); token=result.token;localStorage.setItem('agenda_token',token);$('password').value='';showApp(result.user);await refresh(); } catch(error) { notice(error.status===503?'Todavía no se pueden crear cuentas: falta activar la base de datos de la agenda.':error.message); } finally {button.disabled=false;} };
 $('logout').onclick = async () => {try{await api('/logout','POST');}catch{}token=null;user=null;localStorage.removeItem('agenda_token');clearVoice();showAuth();};
 function gridStart() { const first = new Date(month.getFullYear(),month.getMonth(),1); first.setDate(first.getDate() - (first.getDay()+6)%7); return first; }
-async function refresh() { const start=gridStart(), end=new Date(start);end.setDate(end.getDate()+42);const future=new Date();future.setDate(future.getDate()+180);const [calendar,next]=await Promise.all([api(`/events?from=${encodeURIComponent(start.toISOString())}&to=${encodeURIComponent(end.toISOString())}`),api(`/events?from=${encodeURIComponent(new Date().toISOString())}&to=${encodeURIComponent(future.toISOString())}`)]);events=calendar.events;upcoming=next.events;render(); }
+async function refresh() { const start=gridStart(), end=new Date(start);end.setDate(end.getDate()+42);const future=new Date();future.setDate(future.getDate()+180);const alertStart=dayStart(new Date()),alertEnd=new Date(alertStart);alertEnd.setDate(alertEnd.getDate()+3);const [calendar,next,alerts]=await Promise.all([api(`/events?from=${encodeURIComponent(start.toISOString())}&to=${encodeURIComponent(end.toISOString())}`),api(`/events?from=${encodeURIComponent(new Date().toISOString())}&to=${encodeURIComponent(future.toISOString())}`),api(`/events?from=${encodeURIComponent(alertStart.toISOString())}&to=${encodeURIComponent(alertEnd.toISOString())}`)]);events=calendar.events;upcoming=next.events;reminders=alerts.events;render(); }
 function eventsOn(date) {const key=localKey(date);return events.filter(item => localKey(new Date(item.starts_at))===key && item.status!=='cancelled');}
 function render() {
   $('monthLabel').textContent = monthName(month); $('calendarGrid').replaceChildren(); const start=gridStart(),today=localKey(new Date()),selectedKey=localKey(selected);
   for(let index=0;index<42;index++) {const date=new Date(start);date.setDate(start.getDate()+index);const key=localKey(date),active=eventsOn(date);const button=document.createElement('button');button.type='button';button.className='day-cell'+(date.getMonth()!==month.getMonth()?' outside':'')+(key===today?' is-today':'')+(key===selectedKey?' is-selected':'');button.setAttribute('role','gridcell');button.setAttribute('aria-label',`${formatDate(date)}${active.length?', '+active.length+' actividades':''}`);button.setAttribute('aria-selected',String(key===selectedKey));const number=document.createElement('span');number.textContent=date.getDate();const dots=document.createElement('span');dots.className='dots';if(active.length)for(let n=0;n<Math.min(active.length,3);n++)dots.append(document.createElement('i'));button.append(number,dots);button.onclick=()=>selectDate(date);$('calendarGrid').append(button);}
-  $('selectedDateLabel').textContent=formatDate(selected);renderEvents();renderOverview();
+  $('selectedDateLabel').textContent=formatDate(selected);renderEvents();renderOverview();renderReminders();
+}
+function renderReminders(){
+  const {today,twoDays}=reminderBuckets(reminders),panel=$('reminderPanel'),list=$('reminderItems');list.replaceChildren();
+  panel.hidden=!today.length&&!twoDays.length;
+  for(const [label,items] of [['Hoy',today],['En dos días',twoDays]])for(const item of items){
+    const row=document.createElement('div');row.className='reminder-item';
+    const detail=document.createElement('div'),heading=document.createElement('strong'),time=document.createElement('p');heading.textContent=`${label}: ${item.title}`;time.textContent=`${formatDate(new Date(item.starts_at))} · ${formatTime(item.starts_at)}`;detail.append(heading,time);
+    row.append(detail);
+    if(item.meet_url){const link=document.createElement('a');link.href=item.meet_url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Abrir Meet ↗';row.append(link);}
+    else row.append(action('Ver día',()=>selectDate(new Date(item.starts_at))));
+    list.append(row);
+  }
 }
 function renderOverview(){const thisMonth=events.filter(item=>{const date=new Date(item.starts_at);return date.getMonth()===month.getMonth()&&date.getFullYear()===month.getFullYear()&&item.status!=='cancelled';});$('summaryCount').textContent=thisMonth.length;$('summaryCaption').textContent=`actividad${thisMonth.length===1?'':'es'} en ${new Intl.DateTimeFormat('es-PE',{month:'long'}).format(month)}`;const next=upcoming.find(item=>item.status==='pending'&&new Date(item.starts_at)>=new Date());$('nextEvent').textContent=next?.title||'Todo en calma';$('nextWhen').textContent=next?`${formatDate(new Date(next.starts_at))} · ${formatTime(next.starts_at)}`:'Sin próximas actividades en 180 días';}
 function action(text,callback){const button=document.createElement('button');button.type='button';button.textContent=text;button.onclick=callback;return button;}
-function renderEvents(){const container=$('events');container.replaceChildren();const dayEvents=eventsOn(selected).sort((a,b)=>a.starts_at.localeCompare(b.starts_at));if(!dayEvents.length){const empty=document.createElement('div');empty.className='empty-state';const icon=document.createElement('span');icon.className='empty-icon';icon.textContent='✧';const heading=document.createElement('strong');heading.textContent='Este día está libre';const p=document.createElement('p');p.textContent='Puedes agregar una actividad cuando quieras.';empty.append(icon,heading,p);container.append(empty);return;}for(const item of dayEvents){const card=document.createElement('article');card.className='event-card '+item.status;const time=document.createElement('span');time.className='event-time';time.textContent=`${formatTime(item.starts_at)} – ${formatTime(item.ends_at)}${item.status==='done'?' · Realizada':''}`;const title=document.createElement('h3');title.textContent=item.title;const info=document.createElement('p');info.textContent=[item.location,item.notes].filter(Boolean).join(' · ');const buttons=document.createElement('div');buttons.className='event-actions';buttons.append(action('Editar',()=>openEditor(item)));if(item.status==='pending'){buttons.append(action('Realizada',()=>updateStatus(item,'done')),action('Cancelar',()=>updateStatus(item,'cancelled')));}if(item.meet_url){const link=document.createElement('a');link.href=item.meet_url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Entrar a reunión ↗';buttons.append(link);}card.append(time,title,info,buttons);container.append(card);}}
+function downloadCalendar(item){const blob=new Blob([eventIcs(item)],{type:'text/calendar;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=`mi-agenda-${localKey(new Date(item.starts_at))}.ics`;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
+function renderEvents(){const container=$('events');container.replaceChildren();const dayEvents=eventsOn(selected).sort((a,b)=>a.starts_at.localeCompare(b.starts_at));if(!dayEvents.length){const empty=document.createElement('div');empty.className='empty-state';const icon=document.createElement('span');icon.className='empty-icon';icon.textContent='✧';const heading=document.createElement('strong');heading.textContent='Este día está libre';const p=document.createElement('p');p.textContent='Puedes agregar una actividad cuando quieras.';empty.append(icon,heading,p);container.append(empty);return;}for(const item of dayEvents){const card=document.createElement('article');card.className='event-card '+item.status;const time=document.createElement('span');time.className='event-time';time.textContent=`${formatTime(item.starts_at)} – ${formatTime(item.ends_at)}${item.status==='done'?' · Realizada':''}`;const title=document.createElement('h3');title.textContent=item.title;const info=document.createElement('p');info.textContent=[item.location,item.notes].filter(Boolean).join(' · ');const buttons=document.createElement('div');buttons.className='event-actions';buttons.append(action('Editar',()=>openEditor(item)));if(item.status==='pending'){buttons.append(action('Realizada',()=>updateStatus(item,'done')),action('Cancelar',()=>updateStatus(item,'cancelled')));}if(item.meet_url){const link=document.createElement('a');link.href=item.meet_url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Entrar a reunión ↗';buttons.append(link);}buttons.append(action('Calendario .ics',()=>downloadCalendar(item)),action('Compartir correo',()=>{window.location.href=invitationMailto(item);}));card.append(time,title,info,buttons);container.append(card);}}
 function selectDate(date){selected=dayStart(date);if(month.getMonth()!==date.getMonth()||month.getFullYear()!==date.getFullYear()){month=new Date(date.getFullYear(),date.getMonth(),1);refresh().catch(error=>notice(error.message));}else render();$('freeDate').value=localKey(selected);}
 function moveMonth(delta){month=new Date(month.getFullYear(),month.getMonth()+delta,1);selected=new Date(month);$('freeDate').value=localKey(selected);refresh().catch(error=>notice(error.message));}
 $('prevMonth').onclick=()=>moveMonth(-1);$('nextMonth').onclick=()=>moveMonth(1);$('jumpToday').onclick=()=>{selectDate(new Date());$('calendarSection').scrollIntoView({behavior:'smooth'});};$('jump2027').onclick=()=>{selectDate(new Date(2027,0,1));$('calendarSection').scrollIntoView({behavior:'smooth'});};
@@ -76,7 +90,7 @@ let pendingVoice=null, voiceDraft='', listening=null, savingVoice=false;
 const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 function say(message){if(!('speechSynthesis' in window))return;window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(message);utterance.lang='es-PE';utterance.rate=.95;window.speechSynthesis.speak(utterance);}
 function hubStatus(message,spoken=false){$('hubStatus').textContent=message;if(spoken)say(message);}
-function clearVoice(){pendingVoice=null;voiceDraft='';$('hubPreview').hidden=true;$('hubReset').hidden=true;}
+function clearVoice(){pendingVoice=null;voiceDraft='';$('hubMeet').value='';$('hubPreview').hidden=true;$('hubReset').hidden=true;}
 function dateRange(date){const from=dayStart(date),to=new Date(from);to.setDate(to.getDate()+1);return {from:from.toISOString(),to:to.toISOString()};}
 async function voiceQuery(day,spoken){
   const {from,to}=dateRange(day),result=await api(`/events?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`);
@@ -119,6 +133,7 @@ async function handleHub(text,spoken=false){
   if(intent.kind==='availability'){clearVoice();try{await voiceAvailability(intent.event,spoken);}catch(error){hubStatus(error.message,spoken);}return;}
   if(intent.kind!=='create'){hubStatus('No entendí la solicitud. Prueba: «Reunión con Ana el viernes a las 10».',spoken);return;}
   pendingVoice=intent.event;
+  $('hubMeet').value='';
   $('hubPreview').hidden=false;$('hubTitle').textContent=pendingVoice.title;
   $('hubWhen').textContent=`${formatDate(pendingVoice.start)} · ${formatTime(pendingVoice.start)} a ${formatTime(pendingVoice.end)}${localKey(pendingVoice.end)!==localKey(pendingVoice.start)?' del día siguiente':''}`;
   hubStatus(`Entendí ${pendingVoice.title}, ${formatDate(pendingVoice.start)} a las ${formatTime(pendingVoice.start)}. Revisa la propuesta y confirma para guardar.`,spoken);
@@ -126,10 +141,12 @@ async function handleHub(text,spoken=false){
 }
 async function confirmVoice(spoken=false){
   const event=pendingVoice;if(!event||savingVoice)return;
+  const meet=$('hubMeet').value.trim();
+  if(meet){try{if(new URL(meet).protocol!=='https:')throw new Error();}catch{hubStatus('El enlace de Meet debe empezar con https://. Corrígelo antes de guardar.',spoken);$('hubMeet').focus();return;}}
   savingVoice=true;
   $('hubConfirm').disabled=true;
   try{
-    await api('/events','POST',{title:event.title,starts_at:event.start.toISOString(),ends_at:event.end.toISOString(),location:'',meet_url:'',notes:''});
+    await api('/events','POST',{title:event.title,starts_at:event.start.toISOString(),ends_at:event.end.toISOString(),location:'',meet_url:meet,notes:''});
     clearVoice();selected=dayStart(event.start);month=new Date(event.start.getFullYear(),event.start.getMonth(),1);$('freeDate').value=localKey(selected);await refresh();hubStatus('Actividad guardada. Ya aparece en tu calendario.',spoken);
   }catch(error){hubStatus(error.details?.conflicts?`Hay un cruce con ${error.details.conflicts.map(item=>`${item.title} a las ${formatTime(item.starts_at)}`).join(', ')}. Cambia el horario en Editar detalles.`:error.message,spoken);}
   finally{savingVoice=false;$('hubConfirm').disabled=false;}
@@ -137,7 +154,7 @@ async function confirmVoice(spoken=false){
 $('hubForm').onsubmit=event=>{event.preventDefault();const text=$('hubText').value.trim();if(text)handleHub(text);};
 $('hubReset').onclick=()=>{clearVoice();hubStatus('Empezamos de nuevo. Dime qué quieres agendar o consultar.');};
 $('hubConfirm').onclick=()=>confirmVoice();$('hubCancel').onclick=()=>{clearVoice();hubStatus('Propuesta cancelada. No se guardó nada.');};
-$('hubEdit').onclick=()=>{const event=pendingVoice;if(!event)return;selected=dayStart(event.start);openEditor();$('title').value=event.title;$('start').value=localValue(event.start);$('end').value=localValue(event.end);endEdited=true;clearVoice();};
+$('hubEdit').onclick=()=>{const event=pendingVoice;if(!event)return;const meet=$('hubMeet').value.trim();selected=dayStart(event.start);openEditor();$('title').value=event.title;$('start').value=localValue(event.start);$('end').value=localValue(event.end);$('meet').value=meet;endEdited=true;clearVoice();};
 function listen(button,onText,onStatus){
   if(!Recognition){onStatus('El dictado no está disponible aquí. Puedes escribir la actividad.');return;}
   if(listening){listening.abort();return;}
@@ -152,3 +169,4 @@ $('hubMic').onclick=()=>listen($('hubMic'),text=>handleHub(text,true),message=>h
 if(!Recognition){$('hubMic').disabled=true;$('hubStatus').textContent='El dictado no está disponible en este navegador. Escribe tu idea aquí.';$('voiceBtn').disabled=true;$('voiceStatus').textContent='Dictado no disponible en este navegador; puedes escribir.';}
 else $('voiceBtn').onclick=()=>listen($('voiceBtn'),text=>{$('dictation').value=text;$('dictation').dispatchEvent(new Event('change'));},message=>$('voiceStatus').textContent=message);
 if(token)api('/me').then(result=>{showApp(result.user);return refresh();}).catch(error=>{if(error.status===401){token=null;localStorage.removeItem('agenda_token');}showAuth();if(error.status!==401)notice(error.status===503?'La base de datos de la agenda aún no está activada.':error.message);});else showAuth();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token)refresh().catch(()=>{});});

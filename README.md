@@ -8,17 +8,19 @@ Agenda móvil instalable (PWA), pensada inicialmente para un familiar y preparad
 - Crear y editar actividad, marcarla como realizada o cancelarla.
 - Calendario mensual y actividades del día seleccionado.
 - Detectar cruces de horario y consultar espacios disponibles de 08:00 a 20:00.
-- Añadir enlace HTTPS para abrir una reunión.
+- Añadir enlace HTTPS para abrir una reunión desde la propuesta de voz o el formulario.
+- Avisos dentro de la agenda para compromisos pendientes de hoy y de dentro de dos días; aparecen al abrirla o volver a ella.
+- Descargar un evento `.ics` y preparar un correo para compartirlo con el destinatario elegido por el usuario.
 - Asistente de voz desde el inicio: agenda por fecha concreta, día de la semana o referencia como mañana; consulta actividades por día y disponibilidad por hora. Si falta un dato, pregunta y conserva la idea hasta completarla. También acepta texto si no hay micrófono. La propuesta pide confirmación antes de guardarse.
 - Diseño adaptable e instalable desde el navegador.
 - Calendario mensual con acceso rápido a enero de 2027, navegación entre meses, actividades del día y próxima actividad en los siguientes 180 días.
 
-**Pendiente antes de uso diario:** notificaciones remotas automáticas, horarios recurrentes, recuperación de contraseña, verificación de correo, límites de intentos de acceso y validación en móviles físicos. No confiar en el prototipo como única fuente de recordatorios.
+**Pendiente antes de confiar en avisos con la app cerrada:** notificaciones remotas automáticas, horarios recurrentes, recuperación de contraseña, verificación de correo, límites de intentos de acceso y validación en móviles físicos. No confiar en el prototipo como única fuente de recordatorios.
 
 ## Dictar una actividad
 
 1. En la pantalla principal toca **Hablar** o escribe «Reunión con Carlos el 5 de enero de 2027 a las 10 por 30 minutos».
-2. Revisa la propuesta. Pulsa **Sí, guardar** o toca **Hablar** otra vez y di «confirmar». «Cancelar» descarta la propuesta. **Editar detalles** abre el formulario para incluir lugar, enlace Meet o notas.
+2. Revisa la propuesta. Pulsa **Sí, guardar** o toca **Hablar** otra vez y di «confirmar». «Cancelar» descarta la propuesta. Puedes pegar el enlace Meet en la propuesta; **Editar detalles** abre el formulario para incluir lugar o notas.
 3. Para consultar, di «¿Qué tengo hoy?», «¿Qué tengo el próximo viernes?» o «¿Estoy libre mañana a las 11?». La respuesta aparece en pantalla y, si hablaste y el navegador lo permite, se lee en voz alta. Si la hora está libre, basta responder con el nombre del compromiso.
 4. La duración predeterminada es una hora; el máximo es 24 horas. Al cambiar el inicio en el formulario, el fin se mueve una hora después hasta que edites el fin manualmente.
 
@@ -51,4 +53,4 @@ Contraseñas derivadas con PBKDF2/SHA-256 y sal por cuenta; sesiones aleatorias 
 
 ## Organización
 
-`public/` interfaz; `functions/api/` entrada de Cloudflare Pages; `src/` API y lógica; `migrations/` estructura D1; `tests/` pruebas; `docs/` decisiones y plan. Consultar [plan de trabajo](docs/PLAN.md) antes de desarrollar funciones nuevas.
+`public/` interfaz; `functions/api/` entrada de Cloudflare Pages; `src/` API y lógica; `migrations/` estructura D1; `tests/` pruebas; `docs/` decisiones y plan. Consultar [flujo y avisos](docs/FLUJO_Y_AVISOS.md) y [plan de trabajo](docs/PLAN.md) antes de desarrollar funciones nuevas.

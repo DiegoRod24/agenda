@@ -27,3 +27,7 @@
 ## 007 — Completar frases sin inventar horarios
 
 **Fecha:** 2026-12-28. **Decisión:** conservar temporalmente la frase incompleta en la página y pedir el dato faltante. Fechas concretas, numéricas y días de semana se interpretan localmente; horas entre 1 y 7 sin periodo piden aclaración. Una consulta de disponibilidad usa los eventos de la cuenta y puede preparar el horario libre para que el usuario diga el título después. **Motivo:** permitir una conversación breve sin guardar una fecha o una hora supuesta. El contexto no se guarda en D1 ni persiste al cerrar la página. Los recordatorios siguen fuera de esta entrega.
+
+## 008 — Aviso visible y compartir sin conexión externa
+
+**Fecha:** 2026-12-29. **Decisión:** mostrar compromisos de hoy y de dentro de dos días dentro de la PWA, permitir Meet opcional en la confirmación y ofrecer `.ics` y borrador `mailto:`. **Motivo:** dar utilidad inmediata sin simular notificaciones con la app cerrada ni acceso a una cuenta de correo no autorizada. Push y OAuth requieren infraestructura, permisos y pruebas por dispositivo; quedan diseñados en `FLUJO_Y_AVISOS.md`.

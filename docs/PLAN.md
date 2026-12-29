@@ -12,6 +12,10 @@ Acción de voz y texto en el panel principal, consulta de hoy/mañana, confirmac
 
 Fechas habladas y numéricas, días de semana, hora con palabras, duración, preguntas de agenda por fecha y disponibilidad con sugerencias. Si faltan datos, pide el siguiente y conserva la frase dentro de la sesión de la página. Se mantiene confirmación explícita y bloqueo de cruces en servidor.
 
+## Entrega 1.7 — revisión, avisos visibles y compartir (implementada)
+
+Enlace Meet opcional en la confirmación rápida, avisos de hoy y de dentro de dos días al abrir/volver a la agenda, acceso directo a Meet, exportación `.ics` y borrador de correo. Ver [flujo y avisos](FLUJO_Y_AVISOS.md) para límites y pasos de integración.
+
 ## Entrega 2 — avisos fiables (prioridad máxima)
 
 Preferencias por cuenta y por evento: 2 días antes, mismo día y minutos antes. Web Push con permiso explícito y suscripciones por dispositivo. Tarea programada que respete zona horaria; registro de entrega, reintentos e idempotencia. Probar en Android y iPhone instalados, con app cerrada y teléfono bloqueado. Incorporar aviso visible cuando permisos estén desactivados.
