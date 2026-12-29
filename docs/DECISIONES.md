@@ -31,3 +31,7 @@
 ## 008 — Aviso visible y compartir sin conexión externa
 
 **Fecha:** 2026-12-29. **Decisión:** mostrar compromisos de hoy y de dentro de dos días dentro de la PWA, permitir Meet opcional en la confirmación y ofrecer `.ics` y borrador `mailto:`. **Motivo:** dar utilidad inmediata sin simular notificaciones con la app cerrada ni acceso a una cuenta de correo no autorizada. Push y OAuth requieren infraestructura, permisos y pruebas por dispositivo; quedan diseñados en `FLUJO_Y_AVISOS.md`.
+
+## 009 — Consultas de agenda sin recorte oculto
+
+**Fecha:** 2026-12-29. **Decisión:** «todas mis citas» significa todas las pendientes que aún no terminan. El servidor cuenta el total y devuelve páginas de 50 por hora e ID, filtradas por la sesión. 24 horas es un intervalo móvil; semana y mes se consultan desde ahora hasta el siguiente lunes o primer día del mes. La voz resume tres resultados y la pantalla permite seguir viendo el resto. **Motivo:** una lectura interminable por voz y un límite de 12 meses habrían omitido citas o confundido al usuario.

@@ -1,4 +1,4 @@
-# Revisión de la versión 0.7.0
+# Revisión de la versión 0.8.0
 
 Antes de entregar una nueva versión, ejecutar `npm test`, `npm run check` y `git diff --check`. Revisar la compilación de GitHub Actions y la respuesta de `/api/health` en producción.
 
@@ -19,3 +19,5 @@ La prueba automatizada cubre interpretación y compilación. Este archivo distin
 10. Crear una actividad con enlace Meet desde la tarjeta de confirmación; comprobar que se abra desde la tarjeta del evento. Un enlace que no empiece con HTTPS debe mostrar error.
 11. Crear una actividad para hoy y otra para dentro de dos días; volver a abrir la agenda y comprobar los dos avisos. Una actividad realizada o cancelada no debe aparecer.
 12. Descargar `.ics` e importarlo al calendario del teléfono; comprobar hora y enlace. Tocar **Compartir correo** y revisar el borrador antes de enviarlo.
+
+13. Consultar por voz y por botones 24 horas, semana, mes y todas las próximas. Revisar límites de domingo/lunes y diciembre/enero, lista «Ver más» y acceso a Meet.

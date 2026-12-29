@@ -6,7 +6,8 @@
 2. Habla o escribe una idea. La agenda pide los datos faltantes y muestra título, fecha, hora y enlace de Meet opcional.
 3. La persona revisa y confirma, corrige en el formulario o cancela. El servidor comprueba cruces antes de guardar.
 4. El evento aparece en el calendario. Desde la tarjeta puede abrir Meet, descargar un archivo `.ics` o preparar un correo para compartir. El correo se envía desde la app de correo del dispositivo y el usuario elige destinatarios.
-5. Al abrir o volver a la agenda, la pantalla muestra compromisos pendientes de hoy y de dentro de dos días. Si tienen enlace, ofrece **Abrir Meet**.
+5. Pregunta por próximas 24 horas, semana, mes o todas las próximas citas, o toca el botón correspondiente. La voz resume hasta tres; la lista visual permite ver más en páginas de 50.
+6. Al abrir o volver a la agenda, la pantalla muestra compromisos pendientes de hoy y de dentro de dos días. Si tienen enlace, ofrece **Abrir Meet**.
 
 ## Lo que funciona ahora
 

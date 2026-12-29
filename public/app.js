@@ -1,5 +1,6 @@
 import {analyzeVoiceNote,voiceIntent} from './voice.js';
 import {reminderBuckets,eventIcs,invitationMailto} from './event-tools.js';
+import {rangeForScope} from './query-range.js';
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
 const localKey = date => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
@@ -86,17 +87,32 @@ $('dictation').addEventListener('change',()=>{
   validateTime();
 });
 $('useDictationTitle').onclick=()=>{$('title').value=$('dictation').value.trim().slice(0,160);$('title').focus();$('dictationFeedback').textContent='Título copiado. Completa y revisa el horario antes de guardar.';$('useDictationTitle').hidden=true;};
-let pendingVoice=null, voiceDraft='', listening=null, savingVoice=false;
+let pendingVoice=null, voiceDraft='', listening=null, savingVoice=false, queryState=null, queryVersion=0;
 const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 function say(message){if(!('speechSynthesis' in window))return;window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(message);utterance.lang='es-PE';utterance.rate=.95;window.speechSynthesis.speak(utterance);}
 function hubStatus(message,spoken=false){$('hubStatus').textContent=message;if(spoken)say(message);}
-function clearVoice(){pendingVoice=null;voiceDraft='';$('hubMeet').value='';$('hubPreview').hidden=true;$('hubReset').hidden=true;}
+function clearVoice(){queryVersion++;pendingVoice=null;voiceDraft='';queryState=null;$('hubMeet').value='';$('hubPreview').hidden=true;$('hubReset').hidden=true;$('queryPanel').hidden=true;$('queryMore').hidden=true;}
 function dateRange(date){const from=dayStart(date),to=new Date(from);to.setDate(to.getDate()+1);return {from:from.toISOString(),to:to.toISOString()};}
+function showQueryItems(items,{append=false,title,hasMore=false}={}){
+  const list=$('queryList');if(!append)list.replaceChildren();$('queryPanel').hidden=false;$('queryTitle').textContent=title||$('queryTitle').textContent;
+  for(const item of items){const row=document.createElement('div');row.className='query-item';const info=document.createElement('div'),name=document.createElement('strong'),when=document.createElement('small');name.textContent=item.title;when.textContent=`${formatDate(new Date(item.starts_at))} · ${formatTime(item.starts_at)}${item.status==='done'?' · Realizada':''}`;info.append(name,when);const actions=document.createElement('div');actions.className='query-item-actions';actions.append(action('Ver',()=>{selectDate(new Date(item.starts_at));$('calendarSection').scrollIntoView({behavior:'smooth'});}));if(item.meet_url){const link=document.createElement('a');link.href=item.meet_url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Meet ↗';actions.append(link);}row.append(info,actions);list.append(row);}
+  $('queryMore').hidden=!hasMore;
+}
+async function rangePage(state){const params=new URLSearchParams({after:state.after});if(state.before)params.set('before',state.before);if(state.next){params.set('cursor_at',state.next.cursor_at);params.set('cursor_id',state.next.cursor_id);}return api(`/events/upcoming?${params}`);}
+async function voiceRange(scope,spoken){
+  const version=queryVersion,range=rangeForScope(scope),page=await rangePage({...range,next:null});if(version!==queryVersion)return;queryState={...range,next:page.next};
+  showQueryItems(page.events,{title:`${page.total} cita${page.total===1?'':'s'} en ${range.label}`,hasMore:Boolean(page.next)});
+  const brief=page.events.slice(0,3).map(item=>`${item.title}, ${formatDate(new Date(item.starts_at))} a las ${formatTime(item.starts_at)}`).join('; ');
+  hubStatus(page.total?`Tienes ${page.total} cita${page.total===1?'':'s'} en ${range.label}. ${brief}.${page.total>3?' Te muestro la lista para revisar las demás.':''}`:`No tienes citas pendientes en ${range.label}.`,spoken);
+}
+$('queryMore').onclick=async()=>{if(!queryState?.next)return;const state=queryState,button=$('queryMore');button.disabled=true;try{const page=await rangePage(state);if(queryState!==state)return;state.next=page.next;showQueryItems(page.events,{append:true,hasMore:Boolean(page.next)});}catch(error){if(queryState===state)hubStatus(error.message);}finally{button.disabled=false;}};
+document.querySelectorAll('[data-query-scope]').forEach(button=>button.onclick=()=>{clearVoice();voiceRange(button.dataset.queryScope,false).catch(error=>hubStatus(error.message));});
 async function voiceQuery(day,spoken){
-  const {from,to}=dateRange(day),result=await api(`/events?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`);
+  const version=queryVersion,{from,to}=dateRange(day),result=await api(`/events?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`);if(version!==queryVersion)return;
   const active=result.events.filter(item=>item.status!=='cancelled').sort((a,b)=>a.starts_at.localeCompare(b.starts_at));
   const name=new Intl.DateTimeFormat('es-PE',{weekday:'long',day:'numeric',month:'long'}).format(day);
   const message=active.length?`El ${name} tienes ${active.length} actividad${active.length===1?'':'es'}: ${active.slice(0,3).map(item=>`${item.title} a las ${formatTime(item.starts_at)}`).join('; ')}${active.length>3?'; y más en el calendario':''}.`:`El ${name} no tienes actividades registradas.`;
+  showQueryItems(active,{title:`${active.length} actividad${active.length===1?'':'es'} el ${name}`});
   hubStatus(message,spoken);selected=dayStart(day);month=new Date(day.getFullYear(),day.getMonth(),1);$('freeDate').value=localKey(day);await refresh();
 }
 async function voiceAvailability(event,spoken){
@@ -125,10 +141,11 @@ async function handleHub(text,spoken=false){
     await confirmVoice(spoken);return;
   }
   const combined=voiceDraft?`${voiceDraft} ${text}`:text,intent=voiceIntent(combined);
-  pendingVoice=null;$('hubPreview').hidden=true;
+  queryVersion++;pendingVoice=null;$('hubPreview').hidden=true;$('queryPanel').hidden=true;queryState=null;
   if(intent.kind==='incomplete'){voiceDraft=combined;$('hubReset').hidden=false;hubStatus(missingPrompt(intent.missing),spoken);return;}
   if(intent.kind==='invalid'){voiceDraft='';$('hubReset').hidden=true;hubStatus(intent.message,spoken);return;}
   voiceDraft='';$('hubReset').hidden=true;
+  if(intent.kind==='range'){clearVoice();try{await voiceRange(intent.scope,spoken);}catch(error){hubStatus(error.message,spoken);}return;}
   if(intent.kind==='query'){clearVoice();try{await voiceQuery(intent.day,spoken);}catch(error){hubStatus(error.message,spoken);}return;}
   if(intent.kind==='availability'){clearVoice();try{await voiceAvailability(intent.event,spoken);}catch(error){hubStatus(error.message,spoken);}return;}
   if(intent.kind!=='create'){hubStatus('No entendí la solicitud. Prueba: «Reunión con Ana el viernes a las 10».',spoken);return;}

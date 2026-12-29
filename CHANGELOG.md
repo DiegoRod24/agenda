@@ -2,6 +2,12 @@
 
 Formato por versión: qué cambió, por qué y qué falta validar.
 
+## 0.8.0 — 2026-12-29
+
+- Consultas conversacionales y botones para próximas 24 horas, resto de semana, resto de mes y todas las próximas citas pendientes.
+- API autenticada paginada sin corte de 12 meses; total y botón «Ver más citas». Lista por fecha y hora con acceso al día y a Meet.
+- Respuesta hablada limitada a un resumen y primeras tres citas para mantenerla útil. Pruebas de interpretación, límites de rango y paginación.
+
 ## 0.7.0 — 2026-12-29
 
 - Enlace de Meet opcional en la revisión conversacional, con validación HTTPS antes de guardar.

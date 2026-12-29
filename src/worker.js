@@ -68,6 +68,17 @@ async function api(request,env,url) {
   await db.prepare('DELETE FROM sessions WHERE token_hash=?').bind(await hash(token)).run();
   return json({ok:true});
  }
+ if (path==='/api/events/upcoming' && method==='GET') {
+  const after=url.searchParams.get('after')||new Date().toISOString(),before=url.searchParams.get('before');
+  const cursorAt=url.searchParams.get('cursor_at'),cursorId=url.searchParams.get('cursor_id');
+  if (!validDate(after)||(before&&(!validDate(before)||before<=after))||Boolean(cursorAt)!==Boolean(cursorId)||(cursorAt&&(!validDate(cursorAt)||!/^[-a-f0-9]{36}$/i.test(cursorId)))) return bad('Rango o página de consulta inválidos.');
+  const base="WHERE user_id=? AND status='pending' AND ends_at>?"+(before?' AND starts_at<?':'');
+  const params=[user.id,after,...(before?[before]:[])];
+  const total=(await db.prepare(`SELECT COUNT(*) AS total FROM events ${base}`).bind(...params).first()).total;
+  const page=await db.prepare(`SELECT id,title,starts_at,ends_at,location,meet_url,notes,status FROM events ${base}${cursorAt?' AND (starts_at>? OR (starts_at=? AND id>?))':''} ORDER BY starts_at,id LIMIT 51`).bind(...params,...(cursorAt?[cursorAt,cursorAt,cursorId]:[])).all();
+  const items=page.results.slice(0,50),last=items.at(-1);
+  return json({events:items,total,next:page.results.length>50?{cursor_at:last.starts_at,cursor_id:last.id}:null});
+ }
  if (path==='/api/events' && method==='GET') {
   const from=url.searchParams.get('from')||new Date(Date.now()-30*86400000).toISOString();
   const to=url.searchParams.get('to')||new Date(Date.now()+180*86400000).toISOString();

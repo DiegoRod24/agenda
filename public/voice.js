@@ -60,6 +60,19 @@ export function voiceIntent(text,now=new Date()){
   const query=/^¿?\s*(?:qué|que|cuáles|cuales|dime|mostrar|muéstrame|muestrame)(?:\s|[?.,])/.test(value);
   const availability=/\b(?:estoy libre|tengo libre|hay espacio|est[aá] libre|disponible)\b/.test(value);
   if(availability){const parsed=analyzeVoiceNote(`cita ${text}`,now);return parsed.kind==='complete'?{kind:'availability',event:parsed.event}:{kind:'incomplete',missing:parsed.missing||['fecha','hora'],title:''};}
+  const plain=value.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  if(/^(?:¿?\s*)?(?:proximas?\s+)?24\s+horas?\??$/.test(plain))return {kind:'range',scope:'24h'};
+  if(/^¿?\s*esta\s+semana\??$/.test(plain))return {kind:'range',scope:'week'};
+  if(/^¿?\s*este\s+mes\??$/.test(plain))return {kind:'range',scope:'month'};
+  const asksAgenda=/^¿?\s*(?:que|cuales|dime|mostrar|muestrame|lista(?:me)?|mis|todas?|cuantas?|ver)\b/.test(plain) && /\b(?:citas?|reuniones?|compromisos?|actividades?|agenda|tengo)\b/.test(plain);
+  if(asksAgenda){
+    if(/\b(?:24\s*horas?|veinticuatro\s*horas?)\b/.test(plain))return {kind:'range',scope:'24h'};
+    if(/\bproxima\s+semana\b/.test(plain))return {kind:'range',scope:'nextWeek'};
+    if(/\b(?:esta|la)\s+semana\b/.test(plain))return {kind:'range',scope:'week'};
+    if(/\bproximo\s+mes\b/.test(plain))return {kind:'range',scope:'nextMonth'};
+    if(/\b(?:este|el)\s+mes\b/.test(plain))return {kind:'range',scope:'month'};
+    if(!datePart(value,now))return {kind:'range',scope:'all'};
+  }
   if(query){const date=datePart(value,now);if(date?.date)return {kind:'query',day:date.date};return {kind:'incomplete',missing:['fecha'],title:''};}
   const parsed=analyzeVoiceNote(text,now);
   return parsed.kind==='complete'?{kind:'create',event:parsed.event}:parsed;

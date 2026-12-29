@@ -16,6 +16,10 @@ Fechas habladas y numéricas, días de semana, hora con palabras, duración, pre
 
 Enlace Meet opcional en la confirmación rápida, avisos de hoy y de dentro de dos días al abrir/volver a la agenda, acceso directo a Meet, exportación `.ics` y borrador de correo. Ver [flujo y avisos](FLUJO_Y_AVISOS.md) para límites y pasos de integración.
 
+## Entrega 1.8 — consultas por período (implementada)
+
+Voz y botones para 24 horas, semana, mes y todas las próximas pendientes. API autenticada con paginación de 50, total y orden estable; resumen hablado de las primeras y lista visible con acceso al día y Meet.
+
 ## Entrega 2 — avisos fiables (prioridad máxima)
 
 Preferencias por cuenta y por evento: 2 días antes, mismo día y minutos antes. Web Push con permiso explícito y suscripciones por dispositivo. Tarea programada que respete zona horaria; registro de entrega, reintentos e idempotencia. Probar en Android y iPhone instalados, con app cerrada y teléfono bloqueado. Incorporar aviso visible cuando permisos estén desactivados.

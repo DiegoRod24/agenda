@@ -10,6 +10,7 @@ Agenda móvil instalable (PWA), pensada inicialmente para un familiar y preparad
 - Detectar cruces de horario y consultar espacios disponibles de 08:00 a 20:00.
 - Añadir enlace HTTPS para abrir una reunión desde la propuesta de voz o el formulario.
 - Avisos dentro de la agenda para compromisos pendientes de hoy y de dentro de dos días; aparecen al abrirla o volver a ella.
+- Consultas habladas o por botones: próximas 24 horas, resto de esta semana, resto de este mes y todas las próximas citas pendientes. La lista se pagina y la voz resume las primeras.
 - Descargar un evento `.ics` y preparar un correo para compartirlo con el destinatario elegido por el usuario.
 - Asistente de voz desde el inicio: agenda por fecha concreta, día de la semana o referencia como mañana; consulta actividades por día y disponibilidad por hora. Si falta un dato, pregunta y conserva la idea hasta completarla. También acepta texto si no hay micrófono. La propuesta pide confirmación antes de guardarse.
 - Diseño adaptable e instalable desde el navegador.
@@ -21,7 +22,7 @@ Agenda móvil instalable (PWA), pensada inicialmente para un familiar y preparad
 
 1. En la pantalla principal toca **Hablar** o escribe «Reunión con Carlos el 5 de enero de 2027 a las 10 por 30 minutos».
 2. Revisa la propuesta. Pulsa **Sí, guardar** o toca **Hablar** otra vez y di «confirmar». «Cancelar» descarta la propuesta. Puedes pegar el enlace Meet en la propuesta; **Editar detalles** abre el formulario para incluir lugar o notas.
-3. Para consultar, di «¿Qué tengo hoy?», «¿Qué tengo el próximo viernes?» o «¿Estoy libre mañana a las 11?». La respuesta aparece en pantalla y, si hablaste y el navegador lo permite, se lee en voz alta. Si la hora está libre, basta responder con el nombre del compromiso.
+3. Para consultar, di «¿Qué tengo hoy?», «Mis citas de esta semana», «¿Qué tengo en las próximas 24 horas?» o «¿Estoy libre mañana a las 11?». También puedes tocar 24 horas, Esta semana, Este mes o Todas las próximas. La respuesta aparece en pantalla y, si hablaste y el navegador lo permite, se lee en voz alta. Si la hora está libre, basta responder con el nombre del compromiso.
 4. La duración predeterminada es una hora; el máximo es 24 horas. Al cambiar el inicio en el formulario, el fin se mueve una hora después hasta que edites el fin manualmente.
 
 Admite «el 15 de enero de 2027», «15/01/2027», «el viernes», «el próximo viernes», «a las 16:30», «a las tres de la tarde» y «por dos horas». Entre la 1 y las 7 sin indicar mañana o tarde, pregunta antes de proponer. Pulsa **Empezar de nuevo** o di «cancelar» para borrar una frase incompleta. No entiende todavía recurrencias, «cada lunes», ni todas las formas libres de hablar.
@@ -54,3 +55,5 @@ Contraseñas derivadas con PBKDF2/SHA-256 y sal por cuenta; sesiones aleatorias 
 ## Organización
 
 `public/` interfaz; `functions/api/` entrada de Cloudflare Pages; `src/` API y lógica; `migrations/` estructura D1; `tests/` pruebas; `docs/` decisiones y plan. Consultar [flujo y avisos](docs/FLUJO_Y_AVISOS.md) y [plan de trabajo](docs/PLAN.md) antes de desarrollar funciones nuevas.
+
+**Alcance de “todas”:** todas las actividades pendientes cuyo fin aún no pasó, con páginas de 50; no incluye canceladas ni historial realizado. La semana va de lunes a domingo y el mes es calendario. Las próximas 24 horas son un intervalo exacto desde el momento de la consulta.
